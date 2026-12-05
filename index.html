@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>原子结构与结合键</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:13px;width:100%}
+.ctab th,.ctab td{border:1px solid var(--line);padding:3px 7px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+.tblw{overflow-x:auto}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">材料科学基础(徐恒钧主编)· 第一章 原子结构与结合键 · 第一节 原子结构 · 第二节 结合键 · 交互演示</p>
+      <h1>原子结构与结合键:从量子效应到化学键</h1>
+      <p class="lede">材料的性质归根到底由两件事决定:<b>原子里的电子怎样排布</b>,以及<b>原子之间靠什么结合</b>。前 10 步讲原子结构(为什么必须用量子力学、氢原子、多电子原子、周期规律),后 5 步讲五种结合键。所有带虚线下划线的词都可以点开看解释,能推导的公式都配了动画推导。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本章公式汇总(式 1-1 ~ 1-28)<span>光电效应 · 德布罗意 · 测不准 · 薛定谔方程 · 氢原子能级 · 有效核电荷 · 离子键 · 晶格能 · 分子间力</span></summary>
+    <div class="tb">
+      <section><h3>量子效应</h3><div class="eq">hν = φ<sub>M</sub> + E<sub>k</sub>(1-1)  E = hν,p = h/λ(1-2)  λ = h/mv(1-3)</div><div class="eq">Δx·Δp<sub>x</sub> ≥ h(1-4)  Ĥψ = Eψ(1-7)</div></section>
+      <section><h3>氢原子</h3><div class="eq">E<sub>n</sub> = −Z²e²/(2n²a₀)(1-13);氢:E<sub>n</sub> = −13.6/n² eV(1-14)</div><div class="eq">n = 1,2,3…;l = 0…n−1;m = 0,±1…±l;m<sub>s</sub> = ±½</div></section>
+      <section><h3>多电子原子</h3><div class="eq">V<sub>i</sub> = −(Z − σ<sub>i</sub>)e²/r<sub>i</sub> = −Z*e²/r<sub>i</sub>(1-18)</div><p>屏蔽效应使 Z* &lt; Z;钻穿效应使 ns &lt; np &lt; nd &lt; nf。排布遵循泡利原理、能量最低原理、洪特规则。</p></section>
+      <section><h3>电离能、电负性</h3><div class="eq">I₁ &lt; I₂ &lt; I₃ …  χ<sub>A</sub> − χ<sub>B</sub> = 0.102 Δ<sup>1/2</sup>(Δ 以 kJ·mol⁻¹ 计)</div></section>
+      <section><h3>离子键</h3><div class="eq">E = −Z⁺Z⁻e²/r + B/rⁿ(1-22)  E<sub>0</sub> = −(Z⁺Z⁻e²/r₀)(1 − 1/n)(1-24)</div><div class="eq">U = (A N<sub>A</sub> Z⁺Z⁻e²/r₀)(1 − 1/n)(1-25)</div></section>
+      <section><h3>范德华力(均 ∝ r⁻⁶)</h3><div class="eq">E<sub>静</sub> = −2μ₁²μ₂²/(3kTr⁶)  E<sub>诱</sub> = −μ₁²α₂/r⁶  E<sub>色</sub> = −(3/2)(I₁I₂/(I₁+I₂))(α₁α₂/r⁶)</div></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '微观粒子': '分子、原子、电子、质子等肉眼看不见的极小粒子。它们既有粒子性又有波动性,行为不同于宏观物体。',
+  '黑体': '能把照到它上面的各种波长的光全部吸收的理想物体。开一个小孔的空腔就近似是黑体。加热时它发出的光(热辐射)只取决于温度。',
+  '量子': '能量的最小单位。能量只能一份一份地吸收或放出,每份 hν(ν 为频率),不能取中间值。',
+  '普朗克常数': 'h = 6.626×10⁻³⁴ J·s,把能量和频率联系起来的常数(E = hν)。它非常小,所以宏观世界看不出量子效应。',
+  '光电效应': '光照射金属表面使电子逸出的现象。只有光的频率高于某个临阈频率 ν₀ 才会发生,与光强无关。',
+  '逸出功': '把电子从金属表面拉出来所需的最小能量 φ_M,与金属种类有关。',
+  '光子': '光的“粒子”,每个光子的能量 hν、动量 h/λ。',
+  '波粒二象性': '微观粒子既表现出粒子性(有确定的能量、动量,一个一个地打到屏上),又表现出波动性(会干涉、衍射)。',
+  '德布罗意波': '实物粒子也具有的波,波长 λ = h/mv。质量越小、速度越慢,波长越长,波动性越明显。',
+  '几率波': '物质波的强度(|ψ|²)代表粒子在某处出现的几率。单个电子打在哪里是随机的,大量电子的统计分布才呈现衍射条纹。',
+  '测不准关系': '微观粒子的位置和动量不能同时精确确定:Δx·Δp ≥ h。位置越确定,动量越不确定。所以微观粒子没有经典的“轨道”。',
+  '波函数': 'ψ(x,y,z,t),描写微观粒子状态的函数。ψ² 表示粒子在该处出现的几率密度。原子中的波函数就是“原子轨道”。',
+  '薛定谔方程': '量子力学的基本方程 Ĥψ = Eψ,相当于经典力学中的牛顿方程。解它就得到粒子允许的状态 ψ 和能量 E。',
+  '量子化': '物理量只能取一系列分立的值,不能连续变化。例如原子中电子的能量只能是 E₁、E₂、E₃……',
+  '零点能': '量子体系最低能量也不为零。即使在绝对零度,粒子仍在“运动”。',
+  '节点': '波函数 ψ = 0 的位置,粒子在那里出现的几率为零。节点越多,能量越高。',
+  '主量子数': 'n = 1,2,3…,决定电子能量的主要部分和离核远近(电子层)。',
+  '角量子数': 'l = 0…n−1,决定轨道角动量大小和轨道形状:l = 0,1,2,3 分别叫 s、p、d、f。',
+  '磁量子数': 'm = 0,±1…±l,决定轨道在空间的取向。p 轨道有 3 个取向,d 轨道有 5 个。',
+  '自旋量子数': 'm_s = ±½,描写电子自旋的两种状态(俗称“自旋向上、向下”)。',
+  '原子轨道': '原子中单个电子的波函数 ψ_nlm,不是经典的绕核轨迹,而是电子出现几率的空间分布。',
+  '电子云': '用小黑点疏密表示 |ψ|² 的图像:点密处电子出现几率大。',
+  '径向分布函数': 'D = r²R²,表示在半径 r 到 r + dr 的球壳内找到电子的几率。它的峰值位置反映电子最可能出现的距离。',
+  '屏蔽效应': '内层电子挡在原子核和外层电子之间,部分抵消核的吸引,使外层电子感受到的有效核电荷 Z* = Z − σ 变小,能量升高。',
+  '屏蔽常数': 'σ,其它电子抵消掉的核电荷数。可用斯莱特规则估算。',
+  '有效核电荷': 'Z* = Z − σ,外层电子实际“感受到”的核电荷。',
+  '钻穿效应': '径向分布在核附近有小峰的电子(如 ns)能“钻”到内层电子里面,避开屏蔽,受到更强吸引,能量降低。所以同一层 ns < np < nd < nf。',
+  '泡利不相容原理': '同一原子中不能有 4 个量子数完全相同的两个电子;一个轨道最多容纳两个自旋相反的电子。',
+  '能量最低原理': '在不违背泡利原理的前提下,电子优先占据能量最低的轨道。',
+  '洪特规则': '在能量相同的轨道上,电子尽可能分占不同的轨道且自旋平行。全空、半满、全满的状态比较稳定。',
+  '电离能': '气态原子失去一个电子所需的最低能量。第一电离能 I₁ 越小,越容易失去电子成为正离子(金属性越强)。',
+  '电子亲合能': '气态原子获得一个电子成为负离子时放出的能量。越大越容易得到电子。',
+  '电负性': '分子中原子吸引电子能力的相对大小。两原子电负性相差越大,键的离子性越强。',
+  '结合键': '原子之间的结合力。化学键包括离子键、共价键、金属键;物理键是范德华键;氢键介于两者之间。',
+  '离子键': '正、负离子之间的静电引力形成的键,无方向性、无饱和性。如 NaCl。',
+  '玻恩指数': 'n,离子靠得太近时电子云重叠产生排斥,排斥能 ∝ 1/rⁿ。n 与离子的电子构型有关(5~12)。',
+  '晶格能': '1 mol 离子化合物中,气态正、负离子结合成晶体时放出的能量(点阵能)。越大,晶体越稳定、熔点越高、硬度越大。',
+  '马德隆常数': 'A,把晶体中一个离子与所有其它离子的静电作用加起来得到的几何因子,只与晶体结构有关。NaCl 型 A = 1.7476。',
+  '共价键': '相邻原子共用电子对形成的键,有方向性和饱和性。如 H₂、金刚石。',
+  '成键轨道': '两个原子轨道同号叠加形成的分子轨道,电子云在两核之间增加,能量降低。',
+  '反键轨道': '两个原子轨道异号叠加,两核之间出现节面,能量升高。',
+  'σ键': '原子轨道“头碰头”重叠形成的共价键,电子云沿键轴对称。',
+  'π键': '原子轨道“肩并肩”重叠形成的共价键,电子云分布在键轴两侧。',
+  '杂化轨道': '同一原子中能量相近的几个原子轨道“混合”成同样数目的新轨道,方向性更强,成键时重叠更多。如 CH₄ 中 C 的 sp³ 杂化。',
+  '金属键': '金属正离子与在整个晶体中自由运动的“自由电子”之间的相互作用。无方向性、无饱和性,使金属导电、导热、有光泽、有延展性。',
+  '自由电子': '金属原子失去的价电子,不属于某个原子,而在整个晶体中运动。',
+  '范德华键': '分子之间的弱作用力(静电力、诱导力、色散力),能量只有化学键的 1/10~1/100,作用距离约 0.3~0.5 nm,与 r⁻⁶ 成正比。',
+  '偶极矩': '正、负电荷中心不重合的程度 μ = q·d。极性分子有永久偶极矩。',
+  '极化率': 'α,分子在外电场下电子云变形(产生诱导偶极)的难易程度。',
+  '氢键': 'X–H…Y,与电负性大的原子 X 相连的氢,再与另一个电负性大、半径小的原子 Y 形成的较弱的键。有方向性和饱和性。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+/* ================= 常数与数据 ================= */
+const h = 6.626e-34, me = 9.109e-31, qe = 1.602e-19, cL = 2.998e8, kB = 1.381e-23, NA = 6.022e23;
+const SYM = ['', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Y', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe', 'Cs', 'Ba'];
+const I1 = [0, 13.60, 24.59, 5.39, 9.32, 8.30, 11.26, 14.53, 13.62, 17.42, 21.56, 5.14, 7.65, 5.99, 8.15, 10.49, 10.36, 12.97, 15.76, 4.34, 6.11, 6.56, 6.83, 6.75, 6.77, 7.43, 7.90, 7.88, 7.64, 7.73, 9.39, 6.00, 7.90, 9.79, 9.75, 11.81, 14.00, 4.18, 5.69, 6.22, 6.63, 6.76, 7.09, 7.28, 7.36, 7.46, 8.34, 7.58, 8.99, 5.79, 7.34, 8.61, 9.01, 10.45, 12.13, 3.89, 5.21];
+// 表 1-1(电子亲合能,eV)与表 1-2(电负性),按主族排
+const MG = [['H', 'He'], ['Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne'], ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'], ['K', 'Ca', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'], ['Rb', 'Sr', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe']];
+const CHI = { H: 2.30, He: 4.16, Li: .91, Be: 1.58, B: 2.05, C: 2.54, N: 3.07, O: 3.61, F: 4.19, Ne: 4.79, Na: .87, Mg: 1.29, Al: 1.61, Si: 1.92, P: 2.25, S: 2.59, Cl: 2.87, Ar: 3.24, K: .73, Ca: 1.03, Ga: 1.76, Ge: 1.99, As: 2.21, Se: 2.42, Br: 2.59, Kr: 2.97, Rb: .71, Sr: .96, In: 1.66, Sn: 1.82, Sb: 1.98, Te: 2.16, I: 2.36, Xe: 2.58 };
+const EA = { H: .7542, He: -0.5, Li: .618, Be: -0.5, B: .277, C: 1.2629, N: -0.07, O: 1.4611, F: 3.399, Ne: -1.2, Na: .5479, Mg: -0.4, Al: .441, Si: 1.385, P: .7465, S: 2.0771, Cl: 3.617, Ar: -1.0, K: .5015, Ca: -0.3, Ga: .30, Ge: 1.2, As: .81, Se: 2.0207, Br: 3.365, Kr: -0.8, Rb: .4859, Sr: -0.3, In: .3, Sn: 1.2, Sb: 1.07, Te: 1.9708, I: 3.0591, Xe: -0.8 };
+const ELIST = MG.flat();
+// 电子排布
+const ORDER = [['1s', 2], ['2s', 2], ['2p', 6], ['3s', 2], ['3p', 6], ['4s', 2], ['3d', 10], ['4p', 6], ['5s', 2], ['4d', 10], ['5p', 6], ['6s', 2]];
+const EXC = { 24: { '3d': 5, '4s': 1 }, 29: { '3d': 10, '4s': 1 }, 41: { '4d': 4, '5s': 1 }, 42: { '4d': 5, '5s': 1 }, 44: { '4d': 7, '5s': 1 }, 45: { '4d': 8, '5s': 1 }, 46: { '4d': 10, '5s': 0 }, 47: { '4d': 10, '5s': 1 } };
+function config(Z) { const c = {}; let left = Z; for (const [o, cap] of ORDER) { if (left <= 0) break; const k = Math.min(cap, left); c[o] = k; left -= k; } if (EXC[Z]) Object.assign(c, EXC[Z]); for (const k of Object.keys(c)) if (!c[k]) delete c[k]; return c; }
+const LN = { s: 0, p: 1, d: 2, f: 3 };
+const sortOrb = keys => keys.sort((a, b) => (+a[0] - +b[0]) || (LN[a[1]] - LN[b[1]]));
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]).join('');
+function slater(Z, orb) { // 斯莱特规则求作用在 orb 上一个电子的屏蔽常数
+  const c = config(Z), n = +orb[0], l = orb[1];
+  const grp = o => (o[1] === 's' || o[1] === 'p') ? o[0] + 'sp' : o; const g0 = grp(orb);
+  const parts = { same: 0, n1: 0, inner: 0 };
+  for (const [o, k] of Object.entries(c)) { let cnt = k; if (o === orb || grp(o) === g0) { if (grp(o) === g0) { cnt = (o === orb) ? k - 1 : k; parts.same += cnt * (orb === '1s' ? 0.30 : 0.35); } continue; }
+    const no = +o[0];
+    if (l === 's' || l === 'p') { if (no > n || (no === n && grp(o) !== g0 && LN[o[1]] >= 2)) continue; if (no === n - 1) parts.n1 += k * 0.85; else if (no < n - 1) parts.inner += k * 1.0; }
+    else { // d、f 电子:左边全部 1.00
+      if (no < n || (no === n && LN[o[1]] < LN[l])) parts.inner += k * 1.0; }
+  }
+  const s = parts.same + parts.n1 + parts.inner; return { ...parts, sigma: s, Zs: Z - s };
+}
+// 氢原子径向函数(r 以 a₀ 计)
+function Rnl(n, l, r) {
+  if (n === 1) return 2 * Math.exp(-r);
+  if (n === 2) return l === 0 ? (1 / (2 * Math.SQRT2)) * (2 - r) * Math.exp(-r / 2) : (1 / (2 * Math.sqrt(6))) * r * Math.exp(-r / 2);
+  if (l === 0) return (2 / (81 * Math.sqrt(3))) * (27 - 18 * r + 2 * r * r) * Math.exp(-r / 3);
+  if (l === 1) return (4 / (81 * Math.sqrt(6))) * (6 * r - r * r) * Math.exp(-r / 3);
+  return (4 / (81 * Math.sqrt(30))) * r * r * Math.exp(-r / 3);
+}
+const ANG = { // 实球谐的笛卡尔形式(未归一,只用于形状)
+  s: () => 1, pz: (x, y, z, r) => z / r, px: (x, y, z, r) => x / r, py: (x, y, z, r) => y / r,
+  dz2: (x, y, z, r) => (3 * z * z - r * r) / (2 * r * r), dxz: (x, y, z, r) => 1.73 * x * z / (r * r), dyz: (x, y, z, r) => 1.73 * y * z / (r * r), dxy: (x, y, z, r) => 1.73 * x * y / (r * r), dx2y2: (x, y, z, r) => 0.866 * (x * x - y * y) / (r * r) };
+function orbName(l, m) { if (l === 0) return 's'; if (l === 1) return ['py', 'pz', 'px'][m + 1]; return ['dxy', 'dyz', 'dz2', 'dxz', 'dx2y2'][m + 2]; }
+const ORBLAB = { s: 's', pz: 'p_z', px: 'p_x', py: 'p_y', dz2: 'd_z²', dxz: 'd_xz', dyz: 'd_yz', dxy: 'd_xy', dx2y2: 'd_x²−y²' };
+const PLANE = { s: 'xz', pz: 'xz', px: 'xz', dz2: 'xz', dxz: 'xz', py: 'xy', dxy: 'xy', dx2y2: 'xy', dyz: 'yz' };
+function planeXYZ(pl, u, v) { return pl === 'xz' ? [u, 0, v] : pl === 'xy' ? [u, v, 0] : [0, u, v]; }
+const planeAx = pl => pl === 'xz' ? ['x', 'z'] : pl === 'xy' ? ['x', 'y'] : ['y', 'z'];
+function wavelengthToRGB(nm) { let r = 0, g = 0, b = 0; if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; } else if (nm < 490) { g = (nm - 440) / 50; b = 1; } else if (nm < 510) { g = 1; b = -(nm - 510) / 20; } else if (nm < 580) { r = (nm - 510) / 70; g = 1; } else if (nm < 645) { r = 1; g = -(nm - 645) / 65; } else if (nm <= 780) { r = 1; } else return null; return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`; }
+
+const P = { t: 0, T: 2000, nuO: 6, nu: 9, Iint: 0.6, metal: 1, eV: 54, hits: [], sig: 1.2, nb: 2, Lb: 1.0, nu_: 3, nl: 2, qn: 3, ql: 1, qm: 0, Zs: 11, Zc: 26, zPlay: false, eA: 9, eB: 18, ttab: 0, nB: 8, ion: 0, R: 2.5, mo: 0, hyb: 2, slip: 0, slipT: 0, efield: 0, vdw: 0 };
+const METALS = [['铯 Cs', 2.14], ['钠 Na', 2.28], ['锌 Zn', 4.3], ['铜 Cu', 4.7]];
+
+/* ================= 步骤 ================= */
+const STEPS = [];
+// ① 黑体辐射
+const planck = (nu14, T) => { const x = h * nu14 * 1e14 / (kB * T); return Math.pow(nu14, 3) / (Math.exp(x) - 1); };
+const rj = (nu14, T) => nu14 * nu14 * kB * T / (h * 1e14);
+STEPS.push({
+  tab: ['① 黑体辐射', '能量量子化'],
+  aT: '黑体辐射能量按频率的分布(图 1-1)', aS: '实线:实验(普朗克公式);虚线:经典物理的预言——高频处趋于无穷(“紫外灾难”)',
+  bT: '为什么高频处辐射很弱?能量只能一份一份地给', bS: '选定频率的振子:能级间隔 hν;热运动能量约 kT。hν ≫ kT 时振子几乎激发不起来',
+  ctl: [['T', '黑体温度 T', 800, 3000, 10, v => v.toFixed(0) + ' K'], ['nuO', '观察的频率 ν', 0.5, 8, 0.05, v => v.toFixed(2) + '×10¹⁴ Hz']],
+  lesson: () => `<h3>① 经典物理的第一个困难:黑体辐射</h3>
+<p>加热${T('黑体')},它发出的辐射在各频率上的分布只和温度有关(图 1-1):温度升高,总能量急剧增大,峰值向高频(蓝色)移动。</p>
+<div class="chain"><div>经典物理认为能量可以连续取值,每个振动方式平均分到 kT 的能量 ⇒ 频率越高,振动方式越多,辐射越强 ⇒ 高频处趋于无穷(虚线),与实验矛盾。</div><div>1900 年普朗克假设:振子的能量只能是 <b>hν 的整数倍</b>,一份一份地吸收或发射。每一份叫一个${T('量子')},h 是${T('普朗克常数')}。</div><div class="q">E = nhν(n = 0, 1, 2, …)</div><div>高频时 hν 远大于热运动能量 kT,连一份都很难“凑够”,振子几乎不被激发 ⇒ 高频辐射自然变弱。右图就是这个道理。</div></div>
+<div class="try"><b>试一试:</b>升高温度,看峰值右移;在右图把观察频率调高,看振子被激发到高能级的几率迅速变小。</div>`,
+  drawA(o) {
+    const g = o.g, ym = Math.max(planck(5.879e-4 * 2000, 2000), planck(5.879e-4 * P.T, P.T)) * 1.15;
+    const ax = axes(g, o.w, o.h, { x0: 0, x1: 5, y0: 0, y1: ym, xl: 'ν / (10¹⁴ s⁻¹)', yl: '能量(相对值)' });
+    for (const [T, c] of [[1000, C.muted], [1500, C.c1], [2000, C.c3]]) { curve(g, v => planck(v, T), 0.01, 5, ax.X, ax.Y, c, 1.4, [], 300); txt(g, `${T} K`, ax.X(5.879e-4 * T * 1.02), ax.Y(planck(5.879e-4 * T, T)) - 6, c, 11, 'left', 'bottom'); }
+    g.save(); g.beginPath(); g.rect(ax.L, ax.T, ax.pw, ax.ph); g.clip();
+    curve(g, v => planck(v, P.T), 0.01, 5, ax.X, ax.Y, C.accent, 3, [], 300);
+    curve(g, v => rj(v, P.T), 0.01, 5, ax.X, ax.Y, C.gap, 1.6, [6, 4], 200);
+    g.restore();
+    const pk = 5.879e-4 * P.T; g.fillStyle = C.accent; g.beginPath(); g.arc(ax.X(pk), ax.Y(planck(pk, P.T)), 5, 0, TAU); g.fill();
+    pill(g, `T = ${P.T} K:峰值 ν ≈ ${pk.toFixed(2)}×10¹⁴ Hz`, ax.X(pk), ax.Y(planck(pk, P.T)) - 16, C.accent, 'center', 11.5);
+    pill(g, '经典预言(紫外灾难)', ax.X(1.2), ax.T + 16, C.gap, 'center', 11.5);
+    g.strokeStyle = C.ink; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(ax.X(P.nuO), ax.T); g.lineTo(ax.X(P.nuO), ax.T + ax.ph); g.stroke(); g.setLineDash([]);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, x = h * P.nuO * 1e14 / (kB * P.T), nL = 7, Y = n => H * 0.88 - n * H * 0.11;
+    txt(g, `hν = ${(h * P.nuO * 1e14 / qe).toFixed(3)} eV   kT = ${(kB * P.T / qe).toFixed(3)} eV   hν/kT = ${x.toFixed(2)}`, 12, 12, C.ink, 12.5, 'left', 'top', 600);
+    const Z = 1 / (1 - Math.exp(-x));
+    for (let n = 0; n < nL; n++) { const p = Math.exp(-n * x) / Z; g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(W * 0.1, Y(n)); g.lineTo(W * 0.4, Y(n)); g.stroke(); txt(g, `${n}hν`, W * 0.08, Y(n), C.muted, 11, 'right');
+      g.fillStyle = C.accent; g.globalAlpha = .7; g.fillRect(W * 0.45, Y(n) - H * 0.035, W * 0.45 * p, H * 0.07); g.globalAlpha = 1; txt(g, (p * 100).toFixed(p > 0.01 ? 1 : 3) + '%', W * 0.46 + W * 0.45 * p, Y(n), C.ink, 11, 'left'); }
+    txt(g, '振子处于各能级的几率', W * 0.67, H * 0.92, C.muted, 11.5);
+    const mean = 1 / (Math.exp(x) - 1); txt(g, `平均能量 = ${mean.toFixed(3)} hν(经典值应是 kT = ${(1 / x).toFixed(3)} hν)`, 12, 30, C.accent, 12, 'left', 'top', 600);
+  }
+});
+// ② 光电效应
+const photons = [], elecs = [];
+STEPS.push({
+  tab: ['② 光电效应', 'hν = φ + E_k'],
+  aT: '光照射金属表面:频率够高才打得出电子', aS: '黄点 = 光子,蓝点 = 打出来的电子(速度越快动能越大)',
+  bT: '光电子动能与频率的关系(图 1-2)', bS: '各种金属都是斜率为 h 的直线,只是起点(临阈频率 ν₀)不同',
+  ctl: [['nu', '光的频率 ν', 3, 15, 0.05, v => v.toFixed(2) + '×10¹⁴ Hz'], ['Iint', '光的强度', 0.1, 1, 0.01, v => (v * 100).toFixed(0) + '%'], ['metal', '金属(0 铯 1 钠 2 锌 3 铜)', 0, 3, 1, v => METALS[v][0]]],
+  lesson: () => `<h3>② 第二个困难:${T('光电效应')}</h3>
+<ul><li>(1) 每种金属有固定的临阈频率 ν₀,只有 ν &gt; ν₀ 才能打出电子;</li><li>(2) 发射与否和光强无关:ν &lt; ν₀ 时光再强也打不出;</li><li>(3) 电子的动能与频率成线性关系(图 1-2)。</li></ul>
+<div class="chain"><div>经典理论认为光是连续的波,能量由光强决定,解释不了 (1)(2)。</div><div>爱因斯坦:光由${T('光子')}组成,每个光子能量 hν;一个光子把能量全部交给一个电子,一部分用于克服${T('逸出功')} φ_M,剩下的变成动能:</div><div class="q">hν = φ_M + E_k = hν₀ + ½mv²<small>(1-1)</small></div><div>光强只决定光子的<b>数目</b>(打出电子的多少),不决定每个光子的能量 ⇒ 解释了全部实验事实。</div><div class="q">E = hν,p = h/λ<small>(1-2)</small> ——光的${T('波粒二象性')}</div></div>
+<div class="try"><b>试一试:</b>选“铜”,把光强调到 100%、频率调低:一个电子也打不出;再把频率调过 ν₀,即使光很弱也立刻有电子飞出。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, dt = 1 / 60, phi = METALS[P.metal][1], Eph = h * P.nu * 1e14 / qe, Ek = Eph - phi, nm = 2998 / P.nu * 1, col = wavelengthToRGB(nm) || (nm < 380 ? '#9b5de5' : '#c92a2a');
+    g.fillStyle = '#9aa1ab'; g.fillRect(W * 0.62, H * 0.15, W * 0.06, H * 0.7); txt(g, METALS[P.metal][0] + `(φ = ${phi} eV)`, W * 0.65, H * 0.9, C.ink, 12.5, 'center', 'middle', 600);
+    if (Math.random() < P.Iint * 0.6) photons.push({ x: 0, y: H * (0.2 + Math.random() * 0.6) });
+    g.fillStyle = col; for (let i = photons.length - 1; i >= 0; i--) { const p = photons[i]; p.x += W * 0.012; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, TAU); g.fill(); if (p.x > W * 0.62) { photons.splice(i, 1); if (Ek > 0) elecs.push({ x: W * 0.68, y: p.y, vx: Math.sqrt(Ek) * W * 0.004 + 0.5, vy: (Math.random() - .5) * 1.2 }); } }
+    g.fillStyle = C.neg; for (let i = elecs.length - 1; i >= 0; i--) { const e = elecs[i]; e.x += e.vx; e.y += e.vy; g.beginPath(); g.arc(e.x, e.y, 3.5, 0, TAU); g.fill(); if (e.x > W) elecs.splice(i, 1); }
+    txt(g, `光子能量 hν = ${Eph.toFixed(2)} eV   ${nm >= 380 && nm <= 780 ? `λ = ${nm.toFixed(0)} nm(可见光)` : nm < 380 ? `λ = ${nm.toFixed(0)} nm(紫外)` : `λ = ${nm.toFixed(0)} nm(红外)`}`, 12, 12, C.ink, 13, 'left', 'top', 600);
+    txt(g, Ek > 0 ? `E_k = hν − φ = ${Ek.toFixed(2)} eV:有电子射出` : `hν < φ:打不出电子(光再强也没用)`, 12, 32, Ek > 0 ? C.c2 : C.gap, 13, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, ax = axes(g, o.w, o.h, { x0: 0, x1: 15, y0: 0, y1: 4.5, xl: 'ν / (10¹⁴ Hz)', yl: 'E_k / eV' }), hev = h * 1e14 / qe;
+    METALS.forEach(([n, phi], i) => { const nu0 = phi / hev; curve(g, v => hev * v - phi, nu0, 15, ax.X, ax.Y, i === P.metal ? C.accent : C.muted, i === P.metal ? 2.6 : 1.2); txt(g, n.split(' ')[1], ax.X(nu0), ax.Y(0) - 4, i === P.metal ? C.accent : C.muted, 11, 'center', 'bottom', 600); });
+    const Ek = hev * P.nu - METALS[P.metal][1]; if (Ek > 0) { g.fillStyle = C.gap; g.beginPath(); g.arc(ax.X(P.nu), ax.Y(Ek), 6, 0, TAU); g.fill(); }
+    pill(g, `斜率 = h = 4.14×10⁻¹⁵ eV·s`, ax.X(10), ax.T + 14, C.ink, 'center', 11.5);
+  }
+});
+// ③ 波粒二象性
+const slitPat = (y, lam) => { const d = 6, a = 1.6, L = 1; const b = PI * a * y / (lam * L), s = b === 0 ? 1 : Math.sin(b) / b; return Math.pow(Math.cos(PI * d * y / (lam * L)), 2) * s * s; };
+STEPS.push({
+  tab: ['③ 波粒二象性', '德布罗意波 · 几率波'],
+  aT: '电子一个一个地穿过双缝,打在屏上', aS: '单个电子的落点完全随机;电子多了,屏上出现衍射条纹——这就是“几率波”',
+  bT: '德布罗意波长 λ = h/mv(式 1-3,习题 1-1)', bS: '对数坐标:只有波长与原子间距(~10⁻¹⁰ m)相当时,波动性才明显',
+  ctl: [['eV', '电子能量(决定 λ)', 20, 300, 1, v => v.toFixed(0) + ' eV']],
+  btn: [['清屏重来', () => { P.hits = []; }]],
+  lesson: () => { const lam = h / Math.sqrt(2 * me * P.eV * qe); return `<h3>③ 实物粒子也有波动性</h3>
+<div class="chain"><div>光有${T('波粒二象性')},德布罗意(1924)提出:电子、原子等实物粒子也有波动性,波长为</div><div class="q">λ = h/p = h/mv<small>(1-3)</small></div><div>1927 年戴维逊–革末用电子在晶体上衍射证实了它。</div><div><b>物质波是什么?</b>用很弱的电子流,电子一个一个地到达底片:开始时落点毫无规律,时间够长后才显示出衍射图样 ⇒ 波动性是大量电子(或一个电子多次)行为的统计结果。物质波的强度表示粒子在该处出现的几率,叫${T('几率波')}。</div></div>
+<p>当前电子 ${P.eV} eV:λ = h/√(2mE) = <b>${(lam * 1e9).toFixed(4)} nm</b>,与晶体原子间距同数量级,所以能被晶体衍射。</p>
+<div class="try"><b>试一试:</b>看屏上的点从杂乱慢慢“长”出条纹;把电子能量调高,λ 变短,条纹变密。</div>`; },
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, lam = h / Math.sqrt(2 * me * P.eV * qe) * 1e10 * 0.35; // 显示用缩放
+    const sx = W * 0.25, scx = W * 0.85;
+    g.fillStyle = C.atom; g.fillRect(sx - 3, 0, 6, H * 0.42); g.fillRect(sx - 3, H * 0.47, 6, H * 0.06); g.fillRect(sx - 3, H * 0.58, 6, H * 0.42);
+    g.fillStyle = C['surface-2']; g.fillRect(scx, 0, W * 0.1, H); g.strokeStyle = C.line; g.strokeRect(scx, 0, W * 0.1, H);
+    for (let k = 0; k < 6; k++) { let ok = false, y = 0; for (let tr = 0; tr < 30 && !ok; tr++) { y = (Math.random() - .5) * 0.9; if (Math.random() < slitPat(y, lam)) ok = true; } if (ok && P.hits.length < 6000) P.hits.push(y); }
+    g.fillStyle = C.accent; P.hits.forEach((y, i) => { const xx = scx + ((i * 9301 + 49297) % 233280) / 233280 * W * 0.1; g.fillRect(xx, H / 2 + y * H, 1.6, 1.6); });
+    // 直方图
+    const nb = 90, hst = new Array(nb).fill(0); P.hits.forEach(y => { const b = Math.floor((y + .45) / .9 * nb); if (b >= 0 && b < nb) hst[b]++; }); const mx = Math.max(1, ...hst);
+    g.strokeStyle = C.gap; g.lineWidth = 1.6; g.beginPath(); hst.forEach((v, i) => { const y = H / 2 + (-0.45 + (i + .5) / nb * .9) * H, x = scx - 6 - v / mx * W * 0.18; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    g.fillStyle = C.neg; for (let i = 0; i < 5; i++) { const x = ((P.t * 120 + i * 60) % (sx - 20)); g.beginPath(); g.arc(x + 10, H / 2, 3, 0, TAU); g.fill(); }
+    txt(g, `已到达电子:${P.hits.length}`, 12, 12, C.ink, 13, 'left', 'top', 700); txt(g, '红线:落点统计 → 衍射条纹', scx - 10, H - 10, C.gap, 11.5, 'right', 'bottom');
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, lamE = h / Math.sqrt(2 * me * P.eV * qe);
+    const items = [['尘埃 10⁻¹⁰ kg, 0.01 m/s', h / (1e-10 * 0.01)], ['氢原子 10³ m/s', h / (1.674e-27 * 1e3)], ['电子 300 eV', h / Math.sqrt(2 * me * 300 * qe)], [`当前电子 ${P.eV} eV`, lamE], ['棒球 0.15 kg, 40 m/s', h / (0.15 * 40)]];
+    const lo = -36, hi = -8, X = v => W * 0.08 + (Math.log10(v) - lo) / (hi - lo) * W * 0.86;
+    g.fillStyle = C.c2; g.globalAlpha = .15; g.fillRect(X(3e-11), H * 0.1, X(5e-10) - X(3e-11), H * 0.8); g.globalAlpha = 1; txt(g, '原子间距量级', X(1.2e-10), H * 0.08, C.c2, 11, 'center', 'bottom', 600);
+    g.strokeStyle = C.tick; g.beginPath(); g.moveTo(W * 0.08, H * 0.9); g.lineTo(W * 0.94, H * 0.9); g.stroke();
+    for (let e = lo; e <= hi; e += 4) txt(g, `10^${e}`, X(Math.pow(10, e)), H * 0.92, C.muted, 10, 'center', 'top');
+    items.forEach(([n, v], i) => { const y = H * (0.18 + i * 0.14); g.fillStyle = i === 3 ? C.gap : C.accent; g.beginPath(); g.arc(X(v), y, 5, 0, TAU); g.fill(); txt(g, `${n}:λ = ${v.toExponential(2)} m`, Math.min(X(v) + 8, W * 0.55), y, i === 3 ? C.gap : C.ink, 11.5, 'left', 'middle', 600); });
+  }
+});
+// ④ 测不准关系
+STEPS.push({
+  tab: ['④ 测不准关系', 'Δx·Δp ≥ h'],
+  aT: '一个“波包”:位置越集中,包含的波长(动量)就越杂', aS: '蓝线 = 波函数实部,橙色 = |ψ|²(位置分布)',
+  bT: '同一个波包的动量分布', bS: '位置分布越窄,动量分布越宽;两个宽度的乘积有下限',
+  ctl: [['sig', '位置不确定度 Δx', 0.3, 4, 0.01, v => v.toFixed(2)]],
+  lesson: () => `<h3>④ ${T('测不准关系')}:微观粒子没有“轨道”</h3>
+<div class="chain"><div>要描写一个“局限在某处”的粒子,只能把很多不同波长的波叠加成一个<b>波包</b>。</div><div>想让波包更窄(位置更确定),就必须叠加更多不同波长 ⇒ 动量 p = h/λ 越不确定。</div><div class="q">Δx · Δp_x ≥ h<small>(1-4,数量级估计;严格写法是 ≥ ħ/2)</small></div><div>所以微观粒子不可能同时有确定的位置和动量,也就没有经典的“运动轨道”,只能用${T('波函数')}和几率来描写。</div></div>
+<div class="try"><b>试一试:</b>把 Δx 调小,左边波包变窄、右边动量分布变宽;读数中 Δx·Δp 始终不小于下限。</div>`,
+  drawA(o) {
+    const g = o.g, s = P.sig, k0 = 4, ax = axes(g, o.w, o.h, { x0: -10, x1: 10, y0: -1.2, y1: 1.2, xl: 'x', yl: 'ψ' });
+    curve(g, x => Math.exp(-x * x / (4 * s * s)) * Math.cos(k0 * x - P.t * 3), -10, 10, ax.X, ax.Y, C.neg, 1.8, [], 800);
+    g.fillStyle = C.c1; g.globalAlpha = .25; g.beginPath(); g.moveTo(ax.X(-10), ax.Y(0)); for (let i = 0; i <= 400; i++) { const x = -10 + 20 * i / 400; g.lineTo(ax.X(x), ax.Y(Math.exp(-x * x / (2 * s * s)))); } g.lineTo(ax.X(10), ax.Y(0)); g.closePath(); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = C.gap; g.lineWidth = 2; g.beginPath(); g.moveTo(ax.X(-s), ax.Y(0.9)); g.lineTo(ax.X(s), ax.Y(0.9)); g.stroke(); txt(g, `Δx = ${s.toFixed(2)}`, ax.X(0), ax.Y(0.9) - 6, C.gap, 12, 'center', 'bottom', 700);
+  },
+  drawB(o) {
+    const g = o.g, s = P.sig, sp = 1 / (2 * s), k0 = 4, ax = axes(g, o.w, o.h, { x0: 0, x1: 8, y0: 0, y1: 1.15, xl: 'k(∝ 动量 p)', yl: '动量分布' });
+    curve(g, k => Math.exp(-((k - k0) ** 2) / (2 * sp * sp)), 0, 8, ax.X, ax.Y, C.accent, 2.4, [], 400);
+    g.strokeStyle = C.gap; g.lineWidth = 2; g.beginPath(); g.moveTo(ax.X(k0 - sp), ax.Y(0.6)); g.lineTo(ax.X(k0 + sp), ax.Y(0.6)); g.stroke(); txt(g, `Δk = ${sp.toFixed(2)}`, ax.X(k0), ax.Y(0.6) - 6, C.gap, 12, 'center', 'bottom', 700);
+    $('read').hidden = false; $('read').textContent = `Δx·Δk = ${(s * sp).toFixed(3)}(高斯波包取到最小值 ½,即 Δx·Δp = ħ/2;任何波包都不会更小)`;
+  }
+});
+// ⑤ 势箱中的粒子与量子效应
+STEPS.push({
+  tab: ['⑤ 波函数与量子效应', '一维势箱'],
+  aT: '一维势箱中的粒子:波必须在箱壁处为零,只能是“整数个半波长”', aS: '每条水平线是一个允许的能级;曲线是对应的波函数,橙色填充是 ψ²',
+  bT: '从“驻波条件”推导能级(只需中学数学)', bS: '',
+  ctl: [['nb', '量子数 n', 1, 6, 1, v => v], ['Lb', '箱长 L', 0.3, 2, 0.01, v => v.toFixed(2) + ' nm']],
+  lesson: () => `<h3>⑤ ${T('波函数')}与${T('量子化', '量子效应')}</h3>
+<p>量子力学用波函数 ψ 描写粒子,用${T('薛定谔方程')} Ĥψ = Eψ(1-7、1-8)求解。ψ²dτ 是粒子在体积元 dτ 内出现的几率,所以 ψ 必须单值、连续、有限。</p>
+<p>一维势箱(粒子被关在长 L 的箱中)是最简单的例子,可以不解方程,只用“驻波”求出能级(右图)。它展示了教材列出的 5 个${T('量子化', '量子效应')}:</p>
+<ol><li>粒子可以处于多种状态 ψ₁、ψ₂、ψ₃…;</li><li>能量只能取分立值 E₁、E₂、E₃…(能量量子化);</li><li>存在${T('零点能')}:基态 E₁ ≠ 0;</li><li>没有经典轨道,只有几率分布 ψ²;</li><li>ψ 可正可负可为零,ψ = 0 处叫${T('节点')},节点越多能量越高。</li></ol>
+<p>箱子越大、粒子越重,能级越密,量子效应就“消失”了——宏观物体看不出量子化。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, x0 = W * 0.2, x1 = W * 0.8, Nmax = 6, Y = n => H * 0.92 - n * n / 36 * H * 0.82;
+    g.fillStyle = C.atom; g.fillRect(x0 - 8, H * 0.04, 8, H * 0.9); g.fillRect(x1, H * 0.04, 8, H * 0.9);
+    const E1 = h * h / (8 * me * Math.pow(P.Lb * 1e-9, 2)) / qe;
+    for (let n = 1; n <= Nmax; n++) { const y = Y(n), sel = n === P.nb; g.strokeStyle = sel ? C.accent : C.line; g.lineWidth = sel ? 2 : 1; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+      const amp = Math.min(H * 0.05, (Y(n - 1 < 1 ? 1 : n - 1) - Y(n)) * 0.42 || H * 0.04);
+      if (sel) { g.fillStyle = C.c1; g.globalAlpha = .3; g.beginPath(); g.moveTo(x0, y); for (let i = 0; i <= 200; i++) { const f = i / 200; g.lineTo(x0 + f * (x1 - x0), y - Math.pow(Math.sin(n * PI * f), 2) * amp * 1.6); } g.lineTo(x1, y); g.closePath(); g.fill(); g.globalAlpha = 1; }
+      g.strokeStyle = sel ? C.neg : C.muted; g.lineWidth = sel ? 2.2 : 1.2; g.beginPath(); for (let i = 0; i <= 200; i++) { const f = i / 200, yy = y - Math.sin(n * PI * f) * amp; i ? g.lineTo(x0 + f * (x1 - x0), yy) : g.moveTo(x0, yy); } g.stroke();
+      txt(g, `n=${n}  E=${(E1 * n * n).toFixed(2)} eV`, x1 + 14, y, sel ? C.accent : C.muted, 11.5, 'left', 'middle', sel ? 700 : 400);
+      if (sel) for (let j = 1; j < n; j++) { g.fillStyle = C.gap; g.beginPath(); g.arc(x0 + j / n * (x1 - x0), y, 3.5, 0, TAU); g.fill(); } }
+    txt(g, `电子在 L = ${P.Lb.toFixed(2)} nm 的箱中;红点 = 节点(n − 1 = ${P.nb - 1} 个)`, 12, 12, C.ink, 12.5, 'left', 'top', 600);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, n = P.nb, L = P.Lb, E = n * n * h * h / (8 * me * Math.pow(L * 1e-9, 2)) / qe;
+    const lines = [['① 两端 ψ = 0 ⇒ 只能是整数个半波长', `L = n·λ/2`], ['② 所以波长只能取', `λ_n = 2L/n = ${(2 * L / n).toFixed(3)} nm`], ['③ 德布罗意关系', `p = h/λ = nh/(2L)`], ['④ 动能', `E = p²/2m = n²h²/(8mL²)`], ['⑤ 代入数值(电子)', `E_${n} = ${E.toFixed(3)} eV`], ['⑥ 最低能量不为零(零点能)', `E₁ = ${(E / n / n).toFixed(3)} eV`]];
+    lines.forEach(([a, b], i) => { const y = H * (0.1 + i * 0.15); txt(g, a, 14, y, C.muted, 12.5, 'left', 'middle'); txt(g, b, 30, y + H * 0.06, i === 4 ? C.gap : C.accent, 15, 'left', 'middle', 700); });
+  }
+});
+// ⑥ 氢原子能级与光谱
+STEPS.push({
+  tab: ['⑥ 氢原子能级', 'E_n = −13.6/n² eV'],
+  aT: '氢原子能级图:电子在两个能级之间跃迁,发射一个光子', aS: '左:玻尔模型的圆轨道(半径 ∝ n²,只是历史模型);右:能级与跃迁',
+  bT: '氢原子光谱:每条谱线对应一次跃迁', bS: '赖曼系(到 n=1,紫外)、巴耳末系(到 n=2,可见)、帕邢系(到 n=3,红外)',
+  ctl: [['nu_', '高能级 n₂', 2, 7, 1, v => v], ['nl', '低能级 n₁', 1, 6, 1, v => v]],
+  lesson: () => { const n2 = Math.max(P.nu_, P.nl + 1), n1 = Math.min(P.nl, n2 - 1), dE = 13.6 * (1 / n1 / n1 - 1 / n2 / n2), lam = 1239.84 / dE; return `<h3>⑥ 氢原子:能量是量子化的</h3>
+<div class="chain"><div>玻尔模型(1913):电子只能处在一系列有确定能量的稳定态上;从一个定态跃迁到另一个定态时,放出或吸收频率 ν = ΔE/h 的光子。它解释了氢光谱,但把电子当作有轨道的粒子,与波粒二象性矛盾,对多电子原子失败。</div><div>1926 年薛定谔解氢原子的${T('薛定谔方程')}(1-10、1-11)得到正确的能级:</div><div class="q">E_n = −Z²e²/(2n²a₀)<small>(1-13)</small>  氢:E_n = −13.6/n² eV<small>(1-14)</small></div><div>跃迁发射光子:hν = E_{n₂} − E_{n₁},λ = hc/ΔE = 1239.8/ΔE(eV)nm</div></div>
+<p><b>当前</b>:n = ${n2} → ${n1},ΔE = ${dE.toFixed(3)} eV,λ = ${lam.toFixed(1)} nm(${lam < 380 ? '紫外' : lam > 780 ? '红外' : '可见光'})。</p>
+<div class="try"><b>试一试:</b>把低能级设为 2,高能级从 3 调到 6,就是著名的巴耳末线(656、486、434、410 nm)。</div>`; },
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, n2 = Math.max(P.nu_, P.nl + 1), n1 = Math.min(P.nl, n2 - 1);
+    const cx = W * 0.2, cy = H * 0.52, rs = Math.min(W * 0.17, H * 0.45) / 49;
+    for (let n = 1; n <= 7; n++) { g.strokeStyle = n === n1 || n === n2 ? C.accent : C.line; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, n * n * rs, 0, TAU); g.stroke(); }
+    g.fillStyle = C.gap; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    const f = (P.t * 0.5) % 1, rr = (n2 * n2 + (n1 * n1 - n2 * n2) * Math.min(1, f * 1.5)) * rs; g.fillStyle = C.neg; g.beginPath(); g.arc(cx + rr * Math.cos(P.t * 2), cy - rr * Math.sin(P.t * 2), 4.5, 0, TAU); g.fill();
+    const x0 = W * 0.45, x1 = W * 0.95, Y = E => H * 0.06 + (-E / 14) * H * 0.88;
+    for (let n = 1; n <= 7; n++) { const E = -13.6 / n / n; g.strokeStyle = C.ink; g.lineWidth = n === n1 || n === n2 ? 2.4 : 1; g.beginPath(); g.moveTo(x0, Y(E)); g.lineTo(x1, Y(E)); g.stroke(); if (n <= 4 || n === 7) txt(g, `n=${n}  ${E.toFixed(2)} eV`, x0 - 6, Y(E), C.ink, 11, 'right'); }
+    g.strokeStyle = C.muted; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x0, Y(0)); g.lineTo(x1, Y(0)); g.stroke(); g.setLineDash([]); txt(g, 'n=∞  0(电离)', x0 - 6, Y(0), C.muted, 11, 'right');
+    const dE = 13.6 * (1 / n1 / n1 - 1 / n2 / n2), lam = 1239.84 / dE, col = wavelengthToRGB(lam) || (lam < 380 ? '#9b5de5' : '#a61e4d');
+    arrow(g, x0 + (x1 - x0) * 0.4, Y(-13.6 / n2 / n2), x0 + (x1 - x0) * 0.4, Y(-13.6 / n1 / n1), col, 3);
+    for (let k = 0; k < 4; k++) { const ph = ((P.t * 1.5 + k / 4) % 1); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); const sx = x0 + (x1 - x0) * 0.45 + ph * (x1 - x0) * 0.5, sy = Y((-13.6 / n2 / n2 - 13.6 / n1 / n1) / 2); for (let i = 0; i <= 20; i++) { const xx = sx + i * 2, yy = sy + Math.sin(i) * 4; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
+    pill(g, `光子 λ = ${lam.toFixed(1)} nm`, x0 + (x1 - x0) * 0.7, Y((-13.6 / n2 / n2 - 13.6 / n1 / n1) / 2) - 18, C.ink, 'center', 11.5);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, lo = 80, hi = 2000, X = l => W * 0.05 + Math.log(l / lo) / Math.log(hi / lo) * W * 0.9;
+    for (let l = 380; l <= 780; l += 2) { g.fillStyle = wavelengthToRGB(l); g.globalAlpha = .25; g.fillRect(X(l), H * 0.25, X(l + 2) - X(l) + .5, H * 0.45); } g.globalAlpha = 1;
+    const sers = [[1, '赖曼系', C.c3], [2, '巴耳末系', C.c1], [3, '帕邢系', C.c2]]; const n2s = Math.max(P.nu_, P.nl + 1), n1s = Math.min(P.nl, n2s - 1);
+    sers.forEach(([n1, nm, c], si) => { for (let n2 = n1 + 1; n2 <= 9; n2++) { const lam = 1239.84 / (13.6 * (1 / n1 / n1 - 1 / n2 / n2)); if (lam > hi) continue; const cur = n1 === n1s && n2 === n2s; g.strokeStyle = cur ? C.gap : (wavelengthToRGB(lam) || c); g.lineWidth = cur ? 3 : 1.6; g.beginPath(); g.moveTo(X(lam), H * 0.25); g.lineTo(X(lam), H * 0.7); g.stroke(); }
+      const l0 = 1239.84 / (13.6 * (1 / n1 / n1 - 1 / 4 / (n1 + 1) / (n1 + 1) * 0)); txt(g, nm, X(1239.84 / (13.6 / n1 / n1)) + 4, H * 0.18 - si * 0, c, 12, 'left', 'bottom', 700); });
+    for (const l of [100, 200, 400, 700, 1000, 2000]) txt(g, l + ' nm', X(l), H * 0.74, C.muted, 10.5, 'center', 'top');
+    txt(g, '紫外', X(150), H * 0.88, C.muted, 12); txt(g, '可见', X(520), H * 0.88, C.muted, 12); txt(g, '红外', X(1300), H * 0.88, C.muted, 12);
+  }
+});
+// ⑦ 量子数与轨道形状
+const orbOff = document.createElement('canvas'), oog = orbOff.getContext('2d'); let orbKey = '';
+STEPS.push({
+  tab: ['⑦ 量子数与原子轨道', 'n l m · 电子云形状'],
+  aT: '原子轨道的截面:左 = |ψ|² 电子云(红正蓝负表示 ψ 的符号),右 = 角度分布 Y(实线)与 Y²(虚线)', aS: '',
+  bT: '径向分布函数 D = r²R²(图 1-5)', bS: '峰值 = 电子最可能出现的半径;径向节点 n − l − 1 个',
+  ctl: [['qn', '主量子数 n', 1, 3, 1, v => v], ['ql', '角量子数 l', 0, 2, 1, v => ['s', 'p', 'd'][v]], ['qm', '磁量子数 m', -2, 2, 1, v => v]],
+  lesson: () => `<h3>⑦ 4 个量子数与原子轨道的形状</h3>
+<p>解薛定谔方程时,波函数分离成径向和角度两部分:ψ_nlm = R_nl(r)·Y_lm(θ,φ)(1-12)。为使解合理,自然出现三个整数:</p>
+<div class="chain"><div>${T('主量子数')} n = 1,2,3…:决定能量和离核远近;</div><div>${T('角量子数')} l = 0,1,…,n−1:决定轨道角动量和<b>形状</b>,记作 s、p、d、f;</div><div>${T('磁量子数')} m = 0,±1,…,±l:决定轨道在空间的<b>取向</b>;</div><div>再加上${T('自旋量子数')} m_s = ±½(1-15、1-16),4 个量子数确定一个电子的状态 ψ_nlm,ms。</div></div>
+<ul><li>s 轨道球对称;p 轨道哑铃形,有 3 个取向;d 轨道多为四叶花瓣,有 5 个取向(图 1-3、1-6)。</li><li>Y 图和 Y² 图形状相似,但 Y² 更“瘦”,且没有正负(图 1-4)。</li><li>${T('径向分布函数')}的峰数 = n − l(图 1-5)。</li></ul>
+<div class="try"><b>试一试:</b>n = 3、l = 0(3s)看径向分布的 3 个峰;l = 2、m = 0 看 d_z² 的“哑铃加圆环”。</div>`,
+  enter() { this.fix(); },
+  fix() { P.qn = Math.round(P.qn); if (P.ql > P.qn - 1) P.ql = P.qn - 1; if (P.qm > P.ql) P.qm = P.ql; if (P.qm < -P.ql) P.qm = -P.ql; },
+  drawA(o) {
+    this.fix(); const g = o.g, W = o.w, H = o.h, n = P.qn, l = P.ql, name = orbName(l, P.qm), pl = PLANE[name], ext = [5, 12, 21][n - 1];
+    const sz = Math.min(W * 0.48, H) * 0.92, cx = W * 0.27, cy = H / 2, key = n + name + sz;
+    if (orbKey !== key) { const N = 150; orbOff.width = N; orbOff.height = N; const img = oog.createImageData(N, N), d = img.data; let mx = 0; const vals = new Float32Array(N * N);
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = (i + .5) / N * 2 * ext - ext, v = ext - (j + .5) / N * 2 * ext, [x, y, z] = planeXYZ(pl, u, v), r = Math.hypot(x, y, z) + 1e-9, ps = Rnl(n, l, r) * ANG[name](x, y, z, r); vals[j * N + i] = ps; mx = Math.max(mx, ps * ps); }
+      for (let p = 0; p < N * N; p++) { const ps = vals[p], a = Math.pow(ps * ps / mx, 0.45); const c = ps >= 0 ? [224, 49, 49] : [28, 126, 214]; d[p * 4] = c[0]; d[p * 4 + 1] = c[1]; d[p * 4 + 2] = c[2]; d[p * 4 + 3] = a * 255; }
+      oog.putImageData(img, 0, 0); orbKey = key; }
+    g.imageSmoothingEnabled = true; g.drawImage(orbOff, cx - sz / 2, cy - sz / 2, sz, sz);
+    const [ha, va] = planeAx(pl); g.strokeStyle = C.tick; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - sz / 2, cy); g.lineTo(cx + sz / 2, cy); g.moveTo(cx, cy - sz / 2); g.lineTo(cx, cy + sz / 2); g.stroke();
+    txt(g, ha, cx + sz / 2 - 4, cy - 4, C.muted, 12, 'right', 'bottom'); txt(g, va, cx + 4, cy - sz / 2 + 4, C.muted, 12, 'left', 'top');
+    txt(g, `${n}${ORBLAB[name]}(${pl} 截面,边长 ${(2 * ext * 0.529).toFixed(1)} Å)`, cx - sz / 2, 10, C.ink, 13, 'left', 'top', 700);
+    // 角度分布
+    const px = W * 0.75, R0 = Math.min(W * 0.2, H * 0.42);
+    g.strokeStyle = C.tick; g.beginPath(); g.moveTo(px - R0 * 1.1, cy); g.lineTo(px + R0 * 1.1, cy); g.moveTo(px, cy - R0 * 1.1); g.lineTo(px, cy + R0 * 1.1); g.stroke();
+    let ymx = 1e-9; for (let a = 0; a < 360; a++) { const t = a / 180 * PI, [x, y, z] = planeXYZ(pl, Math.cos(t), Math.sin(t)); ymx = Math.max(ymx, Math.abs(ANG[name](x, y, z, 1))); }
+    for (const sq of [false, true]) { for (const sg of [1, -1]) { g.strokeStyle = sg > 0 ? C.pos : C.neg; g.lineWidth = sq ? 1.4 : 2.4; g.setLineDash(sq ? [4, 3] : []); g.beginPath(); let st = false;
+      for (let a = 0; a <= 360; a++) { const t = a / 180 * PI, [x, y, z] = planeXYZ(pl, Math.cos(t), Math.sin(t)), Yv = ANG[name](x, y, z, 1) / ymx, val = sq ? Yv * Yv : Yv; if (Yv * sg < 0 || (name === 's' && sg < 0)) { st = false; continue; } const rr = Math.abs(val) * R0, X = px + rr * Math.cos(t), Yy = cy - rr * Math.sin(t); st ? g.lineTo(X, Yy) : (g.moveTo(X, Yy), st = true); }
+      g.stroke(); } } g.setLineDash([]);
+    txt(g, 'Y(实线)与 Y²(虚线)', px, cy + R0 * 1.15, C.muted, 11.5, 'center', 'top');
+  },
+  drawB(o) {
+    this.fix(); const g = o.g, n = P.qn, l = P.ql, a0 = 0.529, ax = axes(g, o.w, o.h, { x0: 0, x1: 14, y0: 0, y1: 0.58, xl: 'r / Å', yl: 'D = r²R²' });
+    for (const [nn, ll] of [[1, 0], [2, 0], [2, 1], [3, 0], [3, 1], [3, 2]]) { const cur = nn === n && ll === l; curve(g, rA => { const r = rA / a0; return r * r * Math.pow(Rnl(nn, ll, r), 2) / a0; }, 0, 14, ax.X, ax.Y, cur ? C.accent : C.line, cur ? 2.8 : 1, [], 500); }
+    txt(g, `${n}${'spd'[l]}:径向节点 ${n - l - 1} 个,峰 ${n - l} 个`, ax.L + ax.pw - 6, ax.T + 8, C.accent, 13, 'right', 'top', 700);
+  }
+});
+// ⑧ 屏蔽与钻穿
+STEPS.push({
+  tab: ['⑧ 屏蔽效应与钻穿效应', '有效核电荷 Z*'],
+  aT: '斯莱特规则计算有效核电荷 Z* = Z − σ', aS: '左:各层电子对最外层电子的屏蔽贡献;右:原子示意(内层电子云挡住核)',
+  bT: '钻穿效应:3s、3p、3d 的径向分布与内层电子(1s、2s、2p)比较', bS: '3s 在核附近有两个小峰,能“钻”进内层,受屏蔽少,能量最低',
+  ctl: [['Zs', '原子序数 Z', 1, 36, 1, v => `${v} ${SYM[v]}`]],
+  lesson: () => `<h3>⑧ 多电子原子:${T('屏蔽效应')}与${T('钻穿效应')}</h3>
+<div class="chain"><div>多电子原子的薛定谔方程(1-17)含电子间排斥项 1/r_ij,不能精确求解。中心力场近似:把其它电子对第 i 个电子的排斥看作抵消了 σ_i 个核电荷:</div><div class="q">V_i = −(Z − σ_i)e²/r_i = −Z*e²/r_i<small>(1-18)</small></div><div>${T('屏蔽常数')} σ 可用斯莱特规则估算:同组电子各贡献 0.35(1s 为 0.30);ns、np 电子受 n−1 层每个电子 0.85,更内层 1.00;nd、nf 电子受其左边所有电子 1.00。</div></div>
+<p><b>钻穿效应</b>:n 相同时,l 越小,径向分布在核附近的小峰越多(右图),电子越能“钻”到内层避开屏蔽,能量越低 ⇒ <b>ns &lt; np &lt; nd &lt; nf</b>。所以多电子原子的能级不仅与 n 有关,还与 l 有关;有时甚至出现 4s 低于 3d 的“能级交错”。</p>
+<div class="try"><b>试一试:</b>Z 从 3(Li)拉到 10(Ne),看同一周期 Z* 增大(半径减小、电离能增大);再到 11(Na),Z* 骤降。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, Z = P.Zs, c = config(Z), keys = sortOrb(Object.keys(c)), last = keys[keys.length - 1], sl = slater(Z, last);
+    const bx = W * 0.06, bw = W * 0.42, sc = bw / Z;
+    txt(g, `Z = ${Z} ${SYM[Z]}:最外层电子 ${last},σ = ${sl.sigma.toFixed(2)},Z* = ${sl.Zs.toFixed(2)}`, 12, 12, C.ink, 13.5, 'left', 'top', 700);
+    const bars = [['核电荷 Z', Z, C.ink], ['同组电子 ×0.35', sl.same, C.c1], ['n−1 层 ×0.85', sl.n1, C.c3], ['更内层 ×1.00', sl.inner, C.neg], ['有效核电荷 Z*', sl.Zs, C.c2]];
+    bars.forEach(([n, v, col], i) => { const y = H * (0.2 + i * 0.14); txt(g, n, bx, y - 12, C.muted, 11.5, 'left', 'bottom'); g.fillStyle = col; g.globalAlpha = .7; g.fillRect(bx, y - 9, Math.max(1, v * sc), 18); g.globalAlpha = 1; txt(g, v.toFixed(2), bx + v * sc + 6, y, C.ink, 12, 'left', 'middle', 600); });
+    const cx = W * 0.75, cy = H * 0.55, R = Math.min(W * 0.2, H * 0.42);
+    const shells = {}; keys.forEach(k => { shells[k[0]] = (shells[k[0]] || 0) + c[k]; }); const ns = Object.keys(shells).length;
+    Object.entries(shells).forEach(([nn, cnt], i) => { const r = R * (i + 1) / ns; g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke(); for (let e = 0; e < cnt; e++) { const a = e / cnt * TAU + P.t * (0.6 / (i + 1)); g.fillStyle = i === ns - 1 ? C.neg : C.muted; g.beginPath(); g.arc(cx + r * Math.cos(a), cy + r * Math.sin(a), 3.2, 0, TAU); g.fill(); } txt(g, `n=${nn}:${cnt}`, cx + r * 0.71 + 4, cy - r * 0.71, C.muted, 10.5, 'left'); });
+    g.fillStyle = C.gap; g.beginPath(); g.arc(cx, cy, 8, 0, TAU); g.fill(); txt(g, `+${Z}`, cx, cy, '#fff', 10, 'center', 'middle', 700);
+  },
+  drawB(o) {
+    const g = o.g, a0 = 0.529, ax = axes(g, o.w, o.h, { x0: 0, x1: 9, y0: 0, y1: 0.58, xl: 'r / Å(氢原子型函数,示意)', yl: 'D' });
+    g.fillStyle = C.muted; g.globalAlpha = .13; g.beginPath(); g.moveTo(ax.X(0), ax.Y(0)); for (let i = 0; i <= 300; i++) { const rA = 9 * i / 300, r = rA / a0; const d = Math.max(r * r * Rnl(1, 0, r) ** 2, r * r * Rnl(2, 0, r) ** 2, r * r * Rnl(2, 1, r) ** 2) / a0; g.lineTo(ax.X(rA), ax.Y(d)); } g.lineTo(ax.X(9), ax.Y(0)); g.closePath(); g.fill(); g.globalAlpha = 1;
+    txt(g, '灰色:内层 1s、2s、2p 电子', ax.X(0.3), ax.T + 4, C.muted, 11.5, 'left', 'top');
+    [[0, C.gap, '3s'], [1, C.c1, '3p'], [2, C.c2, '3d']].forEach(([l, col, n]) => { curve(g, rA => { const r = rA / a0; return r * r * Rnl(3, l, r) ** 2 / a0; }, 0, 9, ax.X, ax.Y, col, 2.4, [], 400); });
+    pill(g, '3s 的内侧小峰 → 钻穿', ax.X(0.9), ax.Y(0.08), C.gap, 'left', 11); pill(g, '3d 几乎全在外面', ax.X(5.6), ax.Y(0.3), C.c2, 'left', 11);
+  }
+});
+// ⑨ 电子排布
+const SUBORD = ['1s', '2s', '2p', '3s', '3p', '4s', '3d', '4p', '5s', '4d', '5p', '6s', '4f', '5d', '6p', '7s'];
+STEPS.push({
+  tab: ['⑨ 核外电子排布', '泡利 · 能量最低 · 洪特'],
+  aT: '电子填充顺序(图 1-7):沿斜线从上往下填', aS: '亮色 = 已填满或正在填的能级;数字 = 填入的电子数',
+  bT: '轨道方框图(洪特规则:同能级先分占、自旋平行)', bS: '',
+  ctl: [['Zc', '原子序数 Z', 1, 54, 1, v => `${v} ${SYM[v]}`]],
+  btn: [['自动从 H 填到 Xe', () => { P.Zc = 1; P.zPlay = true; }], ['停', () => { P.zPlay = false; }], ['Fe(教材例题)', () => { P.Zc = 26; }], ['Cr(半满)', () => { P.Zc = 24; }], ['Cu(全满)', () => { P.Zc = 29; }]],
+  lesson: () => `<h3>⑨ 基态原子的电子排布</h3>
+<div class="chain"><div>(1)${T('泡利不相容原理')}:一个轨道最多两个电子,且自旋相反;</div><div>(2)${T('能量最低原理')}:电子优先占据能量低的轨道;</div><div>(3)${T('洪特规则')}:同一能级的几个轨道上,电子尽量分占不同轨道且自旋平行;全空、半满、全满较稳定。</div><div>由于钻穿效应,填充顺序是 1s、2s、2p、3s、3p、4s、3d、4p、5s、4d、5p、6s、4f、5d、6p、7s…(图 1-7)。</div></div>
+<p>例:Fe(Z = 26):1s²2s²2p⁶3s²3p⁶3d⁶4s²,或简写 [Ar]3d⁶4s²。Cr 和 Cu 是例外:为了得到 3d⁵(半满)和 3d¹⁰(全满),把一个 4s 电子“借”给 3d。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, c = config(P.Zc), cols = 4, rows = 7, cw = Math.min(W / 6, 110), ch = H / 8.2, x0 = W * 0.08, y0 = H * 0.08;
+    const pos = {}; for (let n = 1; n <= 7; n++) for (let l = 0; l < Math.min(n, 4); l++) pos[n + 'spdf'[l]] = [x0 + l * cw, y0 + (n - 1) * ch];
+    for (let d = 1; d <= 8; d++) { const pts = Object.entries(pos).filter(([k]) => +k[0] + LN[k[1]] === d).sort((a, b) => b[1][0] - a[1][0]); if (pts.length > 1) { g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(pts[0][1][0] + cw * 0.3, pts[0][1][1] + ch * 0.35); g.lineTo(pts[pts.length - 1][1][0] + cw * 0.3, pts[pts.length - 1][1][1] + ch * 0.35); g.stroke(); } }
+    Object.entries(pos).forEach(([k, [x, y]]) => { const e = c[k] || 0, cap = 2 * (2 * LN[k[1]] + 1); g.fillStyle = e ? (e === cap ? C.accent : C.c1) : C['surface-2']; g.globalAlpha = e ? 0.85 : 1; g.beginPath(); g.roundRect ? g.roundRect(x, y, cw * 0.62, ch * 0.7, 6) : g.rect(x, y, cw * 0.62, ch * 0.7); g.fill(); g.globalAlpha = 1; g.strokeStyle = C.line; g.stroke(); txt(g, k + (e ? sup(e) : ''), x + cw * 0.31, y + ch * 0.35, e ? '#fff' : C.muted, 13, 'center', 'middle', 700); });
+    const keys = sortOrb(Object.keys(c)), str = keys.map(k => k + sup(c[k])).join(''); txt(g, `${SYM[P.Zc]}(Z = ${P.Zc})`, W * 0.62, H * 0.1, C.ink, 18, 'left', 'top', 700);
+    const wrap = []; let line = ''; for (const k of keys) { const s2 = k + sup(c[k]); if ((line + s2).length > 18) { wrap.push(line); line = ''; } line += s2; } wrap.push(line); wrap.forEach((s2, i) => txt(g, s2, W * 0.62, H * 0.22 + i * 22, C.accent, 16, 'left', 'top', 600));
+    const ng = [[54, 'Xe'], [36, 'Kr'], [18, 'Ar'], [10, 'Ne'], [2, 'He']].find(([z]) => z < P.Zc); if (ng) { const nc = config(ng[0]); const rest = keys.filter(k => (c[k] || 0) !== (nc[k] || 0) || !nc[k]); txt(g, `[${ng[1]}]` + rest.map(k => k + sup(c[k])).join(''), W * 0.62, H * 0.22 + wrap.length * 22 + 14, C.ink, 15, 'left', 'top', 600); }
+    if (EXC[P.Zc]) txt(g, '★ 例外:为了 d 轨道半满或全满更稳定', W * 0.62, H * 0.75, C.gap, 13, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, c = config(P.Zc), keys = sortOrb(Object.keys(c)), show = keys.slice(-4), bw = Math.min(30, W / 24);
+    show.forEach((k, i) => { const n = 2 * LN[k[1]] + 1, e = c[k], y = H * (0.2 + i * 0.2), x0 = W * 0.2; txt(g, k, x0 - 12, y + bw / 2, C.ink, 14, 'right', 'middle', 700);
+      const up = Math.min(e, n), dn = Math.max(0, e - n);
+      for (let j = 0; j < n; j++) { const x = x0 + j * (bw + 4); g.strokeStyle = C.ink; g.lineWidth = 1.2; g.strokeRect(x, y, bw, bw); if (j < up) { arrow(g, x + bw * 0.33, y + bw * 0.85, x + bw * 0.33, y + bw * 0.15, C.gap, 2); } if (j < dn) { arrow(g, x + bw * 0.67, y + bw * 0.15, x + bw * 0.67, y + bw * 0.85, C.neg, 2); } }
+      txt(g, `${e} 个电子`, x0 + n * (bw + 4) + 8, y + bw / 2, C.muted, 12, 'left'); });
+  },
+  tick(dt) { if (P.zPlay) { P.zAcc = (P.zAcc || 0) + dt; if (P.zAcc > 0.6) { P.zAcc = 0; P.Zc++; if (P.Zc >= 54) { P.Zc = 54; P.zPlay = false; } syncCtl(true); } } }
+});
+// ⑩ 电离能、亲合能、电负性
+STEPS.push({
+  tab: ['⑩ 电离能 · 亲合能 · 电负性', '周期规律'],
+  aT: '第一电离能与原子序数(图 1-8)', aS: '峰在惰性气体(最稳定),谷在碱金属(最易失电子);红点 = 当前元素 A',
+  bT: '电负性(表 1-2)/电子亲合能(表 1-1)', bS: '颜色越深数值越大;选两个元素看它们形成的键偏向离子键还是共价键',
+  ctl: [['eA', '元素 A', 0, ELIST.length - 1, 1, v => ELIST[v]], ['eB', '元素 B', 0, ELIST.length - 1, 1, v => ELIST[v]], ['ttab', '右表显示(0 电负性 1 电子亲合能)', 0, 1, 1, v => ['电负性', '电子亲合能'][v]]],
+  lesson: () => { const A = ELIST[P.eA], B = ELIST[P.eB], d = Math.abs(CHI[A] - CHI[B]), ion = 1 - Math.exp(-d * d / 4); return `<h3>⑩ 三个描述“得失电子能力”的量</h3>
+<div class="chain"><div>${T('电离能')}:A(g) → A⁺(g) + e⁻ 所需最低能量 I₁;再失一个是 I₂……I₁ &lt; I₂ &lt; I₃(有效核电荷越来越大)。同周期从左到右 I₁ 总体增大,同族从上到下减小。</div><div>${T('电子亲合能')}:A(g) + e⁻ → A⁻(g) 放出的能量 Y。卤素最大,惰性气体为负(难以得电子)。</div><div>${T('电负性')}:分子中原子吸引电子的能力。鲍林由键能定义:</div><div class="q">χ_A − χ_B = 0.102 Δ^{1/2},Δ = E(A–B) − √(E(A–A)·E(B–B))</div><div>例:H–F 键能 565,H–H 436,F–F 155 kJ/mol ⇒ Δ = 565 − √(436×155) = 305 ⇒ χ_H = 4.0 − 0.102×√305 = 2.2。</div></div>
+<p><b>当前</b>:${A}(χ = ${CHI[A]})与 ${B}(χ = ${CHI[B]}),Δχ = ${d.toFixed(2)}。电负性相差越大,键的离子性越强;按鲍林经验式 1 − e^{−(Δχ)²/4} 估计离子性约 ${(ion * 100).toFixed(0)}%(补充公式,表中数据与鲍林标度略有差别,仅作趋势参考)。</p>`; },
+  drawA(o) {
+    const g = o.g, ax = axes(g, o.w, o.h, { x0: 0, x1: 56, y0: 0, y1: 26, xl: '原子序数 Z', yl: 'I₁ / eV' });
+    g.strokeStyle = C.accent; g.lineWidth = 2; g.beginPath(); for (let z = 1; z <= 56; z++) { const x = ax.X(z), y = ax.Y(I1[z]); z > 1 ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    for (let z = 1; z <= 56; z++) { g.fillStyle = C.accent; g.beginPath(); g.arc(ax.X(z), ax.Y(I1[z]), 2.3, 0, TAU); g.fill(); if ([2, 10, 18, 36, 54, 3, 11, 19, 37, 55].includes(z)) txt(g, SYM[z], ax.X(z), ax.Y(I1[z]) - 6, C.ink, 11, 'center', 'bottom', 700); }
+    const zA = SYM.indexOf(ELIST[P.eA]); if (zA > 0) { g.fillStyle = C.gap; g.beginPath(); g.arc(ax.X(zA), ax.Y(I1[zA]), 6, 0, TAU); g.fill(); pill(g, `${SYM[zA]}:I₁ = ${I1[zA]} eV = ${(I1[zA] * 96.485).toFixed(0)} kJ/mol`, ax.X(zA), ax.Y(I1[zA]) + 18, C.gap, 'center', 11.5); }
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, useEA = P.ttab === 1, data = useEA ? EA : CHI, vmin = useEA ? -1.2 : 0.7, vmax = useEA ? 3.7 : 4.8, cw = W / 8.6, ch = H / 6.4;
+    MG.forEach((row, r) => row.forEach((s, c2) => { const cc = r === 0 && s === 'He' ? 7 : c2, x = W * 0.04 + cc * cw, y = H * 0.08 + r * ch, v = data[s], u = Math.max(0, Math.min(1, (v - vmin) / (vmax - vmin)));
+      g.fillStyle = `rgba(76,63,184,${0.1 + 0.8 * u})`; g.fillRect(x, y, cw - 3, ch - 3); const sel = s === ELIST[P.eA] || s === ELIST[P.eB]; if (sel) { g.strokeStyle = C.gap; g.lineWidth = 3; g.strokeRect(x, y, cw - 3, ch - 3); }
+      txt(g, s, x + cw / 2, y + ch * 0.32, u > 0.55 ? '#fff' : C.ink, 13, 'center', 'middle', 700); txt(g, (useEA && v < 0 ? '(' + v + ')' : String(v)), x + cw / 2, y + ch * 0.68, u > 0.55 ? '#fff' : C.ink, 11, 'center', 'middle'); }));
+    txt(g, useEA ? '电子亲合能 / eV(括号内为理论值)' : '电负性(表 1-2)', W / 2, H * 0.94, C.muted, 12, 'center', 'middle', 600);
+  }
+});
+// ⑪ 离子键与晶格能
+const IONS = [['NaCl', 1, 0.2814, 8, 1.7476, 787], ['KCl', 1, 0.3147, 9, 1.7476, 717], ['MgO', 2, 0.2106, 7, 1.7476, 3850], ['CsCl', 1, 0.3571, 10.5, 1.7627, 676]];
+STEPS.push({
+  tab: ['⑪ 离子键与晶格能', '能量曲线 · 马德隆常数'],
+  aT: '一对正负离子的能量随距离变化(式 1-20 ~ 1-24)', aS: '蓝:库仑吸引 −Z⁺Z⁻e²/r;红:电子云重叠排斥 B/rⁿ;紫:总能量,最低点就是平衡距离 r₀',
+  bT: '晶体中不止一对离子:马德隆常数 A', bS: '一维正负交替离子链:一个离子与所有其它离子作用之和收敛到 A = 2 ln 2',
+  ctl: [['ion', '化合物', 0, 3, 1, v => IONS[v][0]], ['nB', '玻恩指数 n', 5, 12, 0.5, v => v.toFixed(1)]],
+  btn: [['按化合物取标准 n', () => { P.nB = IONS[P.ion][3]; }]],
+  lesson: () => { const [nm, z, r0, nStd, A, Uexp] = IONS[P.ion], n = P.nB, e2 = 1.44, Ep = -z * z * e2 / r0 * (1 - 1 / n), U = A * z * z * e2 / r0 * (1 - 1 / n) * 96.485; return `<h3>⑪ ${T('离子键')}:静电吸引 + 近距离排斥</h3>
+<div class="chain"><div>一对离子:吸引能 −Z⁺Z⁻e²/r(1-20),排斥能 B/rⁿ(1-21),${T('玻恩指数')} n 按电子构型取 He 5、Ne 7、Ar 9、Kr 10、Xe 12(不同构型取平均)。</div><div class="q">E = −Z⁺Z⁻e²/r + B/rⁿ<small>(1-22)</small></div><div>平衡时能量最低:dE/dr = Z⁺Z⁻e²/r₀² − nB/r₀ⁿ⁺¹ = 0 ⇒ B = Z⁺Z⁻e²r₀ⁿ⁻¹/n<small>(1-23)</small></div><div>代回去:</div><div class="q">E₀ = −(Z⁺Z⁻e²/r₀)(1 − 1/n)<small>(1-24)</small></div><div>晶体中每个离子周围有许多正、负离子,把它们全部加起来得到几何因子 A(${T('马德隆常数')}),1 mol 的${T('晶格能')}:</div><div class="q">U = (A N_A Z⁺Z⁻e²/r₀)(1 − 1/n)<small>(1-25)</small></div></div>
+<p><b>${nm}</b>:Z = ${z},r₀ = ${r0} nm,A = ${A},n = ${n}。用 e²/(4πε₀) = 1.44 eV·nm:U = ${A}×${z * z}×1.44/${r0}×(1 − 1/${n}) eV = <b>${U.toFixed(0)} kJ/mol</b>(实验值约 ${Uexp} kJ/mol)。晶格能越大,熔点越高、硬度越大(MgO 远高于 NaCl)。</p>`; },
+  drawA(o) {
+    const g = o.g, [nm, z, r0, , A] = IONS[P.ion], n = P.nB, e2 = 1.44, B = z * z * e2 * Math.pow(r0, n - 1) / n;
+    const E0 = -z * z * e2 / r0 * (1 - 1 / n), ax = axes(g, o.w, o.h, { x0: 0.12, x1: 0.8, y0: E0 * 1.9, y1: -E0 * 1.6, xl: 'r / nm', yl: 'E / eV' });
+    g.save(); g.beginPath(); g.rect(ax.L, ax.T, ax.pw, ax.ph); g.clip();
+    curve(g, r => -z * z * e2 / r, 0.12, 0.8, ax.X, ax.Y, C.neg, 1.8, [6, 4]); curve(g, r => B / Math.pow(r, n), 0.12, 0.8, ax.X, ax.Y, C.gap, 1.8, [6, 4]); curve(g, r => -z * z * e2 / r + B / Math.pow(r, n), 0.12, 0.8, ax.X, ax.Y, C.accent, 3);
+    g.restore(); g.strokeStyle = C.tick; g.beginPath(); g.moveTo(ax.L, ax.Y(0)); g.lineTo(ax.L + ax.pw, ax.Y(0)); g.stroke();
+    g.fillStyle = C.accent; g.beginPath(); g.arc(ax.X(r0), ax.Y(E0), 6, 0, TAU); g.fill(); pill(g, `r₀ = ${r0} nm,E₀ = ${E0.toFixed(2)} eV`, ax.X(r0) + 10, ax.Y(E0) + 16, C.accent, 'left', 11.5);
+    // 两个离子
+    const rr = r0 * (1 + 0.15 * Math.sin(P.t * 2)), yb = ax.T + 26, xc = ax.X(0.55), s = ax.pw / 0.68;
+    g.fillStyle = C.c1; g.beginPath(); g.arc(xc - rr * s / 2, yb, 11, 0, TAU); g.fill(); g.fillStyle = C.c2; g.beginPath(); g.arc(xc + rr * s / 2, yb, 15, 0, TAU); g.fill();
+    txt(g, '+', xc - rr * s / 2, yb, '#fff', 14, 'center', 'middle', 700); txt(g, '−', xc + rr * s / 2, yb, '#fff', 16, 'center', 'middle', 700);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, N = Math.min(40, Math.floor(P.t * 3) % 44 + 1);
+    const yc = H * 0.18, sp = W / 22; for (let i = -10; i <= 10; i++) { const x = W / 2 + i * sp, pos = i % 2 === 0; g.fillStyle = i === 0 ? C.gap : pos ? C.c1 : C.c2; g.globalAlpha = Math.abs(i) <= N / 2 ? 1 : 0.3; g.beginPath(); g.arc(x, yc, 7, 0, TAU); g.fill(); g.globalAlpha = 1; }
+    let s = 0; const pts = []; for (let k = 1; k <= 40; k++) { s += 2 * Math.pow(-1, k + 1) / k; pts.push(s); }
+    const ax = axes(g, W, H, { x0: 0, x1: 40, y0: 0.5, y1: 2.2, xl: '加到第几近邻', yl: 'A 的部分和', T: H * 0.32 });
+    g.strokeStyle = C.accent; g.lineWidth = 2; g.beginPath(); pts.slice(0, N).forEach((v, i) => i ? g.lineTo(ax.X(i + 1), ax.Y(v)) : g.moveTo(ax.X(1), ax.Y(v))); g.stroke();
+    pts.slice(0, N).forEach((v, i) => { g.fillStyle = C.accent; g.beginPath(); g.arc(ax.X(i + 1), ax.Y(v), 2.5, 0, TAU); g.fill(); });
+    g.strokeStyle = C.gap; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(ax.L, ax.Y(2 * Math.LN2)); g.lineTo(ax.L + ax.pw, ax.Y(2 * Math.LN2)); g.stroke(); g.setLineDash([]);
+    pill(g, `A = 2(1 − ½ + ⅓ − ¼ + …) → 2 ln2 = 1.386`, ax.X(20), ax.Y(2 * Math.LN2) - 14, C.gap, 'center', 11.5);
+    txt(g, `三维 NaCl 型 A = 1.7476,CsCl 型 1.7627`, ax.X(20), ax.Y(0.7), C.muted, 11.5, 'center');
+  }
+});
+// ⑫ 共价键 H₂⁺
+const h2off = document.createElement('canvas'), h2g = h2off.getContext('2d'); let h2key = '';
+function h2E(R, s) { const S = Math.exp(-R) * (1 + R + R * R / 3), j = -1 / R + Math.exp(-2 * R) * (1 + 1 / R), k = -Math.exp(-R) * (1 + R); return 1 / R + (j + s * k) / (1 + s * S); } // 以哈特里为单位,相对 E_1s
+STEPS.push({
+  tab: ['⑫ 共价键', 'H₂⁺ 成键与反键'],
+  aT: '两个 H 原子轨道叠加后的电子云变化(仿图 1-9)', aS: '红 = 电子云增加,蓝 = 减少。成键时两核之间电子云增加,把两个核“拉”在一起',
+  bT: 'H₂⁺ 的能量随核间距 R 的变化(原子轨道线性组合)', bS: '成键轨道有能量最低点(形成稳定的键);反键轨道一直是排斥',
+  ctl: [['R', '核间距 R', 0.6, 4, 0.01, v => (v * 0.529).toFixed(2) + ' Å'], ['mo', '分子轨道(0 成键 ψa+ψb,1 反键 ψa−ψb)', 0, 1, 1, v => ['成键', '反键'][v]]],
+  lesson: () => `<h3>⑫ ${T('共价键')}:原子轨道重叠,共用电子对</h3>
+<div class="chain"><div>两个 H 原子靠近时,原子轨道 φ_a、φ_b 同号叠加成${T('成键轨道')} ψ₁ = φ_a + φ_b;异号叠加成${T('反键轨道')} ψ₂ = φ_a − φ_b。</div><div>成键:核间区域电子云增加(左图红色),电子同时受两个核吸引,能量降低 ⇒ 形成 H₂ 分子。实质是把原子外侧的电子“抽调”到两核之间。</div><div>反键:两核之间出现节面,电子云被推向外侧,能量升高。</div></div>
+<p>价键理论要点:①两原子各有未成对电子且自旋相反才能配对成键(单键、双键、叁键);②一个原子能成的共价键数 = 未成对电子数,即<b>饱和性</b>;③尽可能沿电子云密度最大的方向重叠,即<b>方向性</b>。按重叠方式分 ${T('σ键')}、${T('π键')}。分子轨道理论则认为电子属于整个分子,先填成键轨道使体系能量降低。</p>
+<div class="try"><b>试一试:</b>在“成键”下拖动 R,看右图的能量最低点约在 R ≈ 1.3 Å(LCAO 近似值,实验值 1.06 Å);切换到“反键”,两核之间的电子云被掏空。</div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, R = P.R, s = P.mo ? -1 : 1, key = R.toFixed(2) + s + W + 'x' + H;
+    const ext = 6, Nx = 220, Ny = Math.round(Nx * H / W);
+    if (h2key !== key) { h2off.width = Nx; h2off.height = Ny; const img = h2g.createImageData(Nx, Ny), d = img.data, S = Math.exp(-R) * (1 + R + R * R / 3); let mx = 1e-9; const v = new Float32Array(Nx * Ny);
+      for (let j = 0; j < Ny; j++) for (let i = 0; i < Nx; i++) { const x = (i / Nx - .5) * 2 * ext, y = (j / Ny - .5) * 2 * ext * H / W, ra = Math.hypot(x + R / 2, y), rb = Math.hypot(x - R / 2, y), pa = Math.exp(-ra), pb = Math.exp(-rb); const mol = (pa + s * pb) ** 2 / (2 * (1 + s * S)), at = (pa * pa + pb * pb) / 2, dd = mol - at; v[j * Nx + i] = dd; mx = Math.max(mx, Math.abs(dd)); }
+      for (let p = 0; p < Nx * Ny; p++) { const u = v[p] / mx, c = u >= 0 ? [224, 49, 49] : [28, 126, 214], a = Math.pow(Math.abs(u), 0.6), band = Math.abs(u) > 0.03 && Math.abs(((Math.abs(u) * 8) % 1) - .5) > .44; d[p * 4] = c[0]; d[p * 4 + 1] = c[1]; d[p * 4 + 2] = c[2]; d[p * 4 + 3] = (band ? 0.95 : a * 0.75) * 255; }
+      h2g.putImageData(img, 0, 0); h2key = key; }
+    g.imageSmoothingEnabled = true; g.drawImage(h2off, 0, 0, W, H);
+    const X = x => W / 2 + x / (2 * ext) * W; for (const sx of [-1, 1]) { g.fillStyle = C.ink; g.beginPath(); g.arc(X(sx * R / 2), H / 2, 5, 0, TAU); g.fill(); txt(g, 'H⁺', X(sx * R / 2), H / 2 + 10, C.ink, 12, 'center', 'top', 700); }
+    txt(g, P.mo ? '反键 ψ₂ = φa − φb:两核之间电子云减少(节面)' : '成键 ψ₁ = φa + φb:两核之间电子云增加', 12, 12, C.ink, 13, 'left', 'top', 700);
+  },
+  drawB(o) {
+    const g = o.g, ha = 27.211, ax = axes(g, o.w, o.h, { x0: 0.3, x1: 2.4, y0: -2.2, y1: 6, xl: 'R / Å', yl: 'E − E(H) / eV' });
+    g.save(); g.beginPath(); g.rect(ax.L, ax.T, ax.pw, ax.ph); g.clip();
+    curve(g, rA => h2E(rA / 0.529, 1) * ha, 0.3, 2.4, ax.X, ax.Y, C.pos, 2.6); curve(g, rA => h2E(rA / 0.529, -1) * ha, 0.3, 2.4, ax.X, ax.Y, C.neg, 2.6);
+    g.restore(); g.strokeStyle = C.tick; g.beginPath(); g.moveTo(ax.L, ax.Y(0)); g.lineTo(ax.L + ax.pw, ax.Y(0)); g.stroke();
+    let best = [0, 1e9]; for (let r = 1; r < 6; r += 0.01) { const e = h2E(r, 1); if (e < best[1]) best = [r, e]; }
+    pill(g, `最低点 R ≈ ${(best[0] * 0.529).toFixed(2)} Å,键能 ≈ ${(-best[1] * ha).toFixed(2)} eV`, ax.X(best[0] * 0.529), ax.Y(best[1] * ha) + 18, C.pos, 'center', 11.5);
+    const rA = P.R * 0.529; g.fillStyle = P.mo ? C.neg : C.pos; g.beginPath(); g.arc(ax.X(rA), ax.Y(h2E(P.R, P.mo ? -1 : 1) * ha), 6, 0, TAU); g.fill();
+    pill(g, '成键', ax.X(2.2), ax.Y(h2E(2.2 / 0.529, 1) * ha) + 12, C.pos, 'center', 11); pill(g, '反键', ax.X(1), ax.Y(h2E(1 / 0.529, -1) * ha) - 12, C.neg, 'center', 11);
+  }
+});
+// ⑬ 杂化轨道
+const HYB = [ ['sp', '直线型', 'CO₂', 's、p_z', [[0, 0, 1], [0, 0, -1]]], ['sp²', '平面三角形', 'BF₃', 's、p_x、p_y', [[1, 0, 0], [-.5, .866, 0], [-.5, -.866, 0]]], ['sp³', '四面体形', 'CH₄', 's、p_x、p_y、p_z', [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => v.map(x => x / Math.sqrt(3)))],
+  ['dsp²', '平面四方形', 'Ni(CN)₄²⁻', 'd_x²−y²、s、p_x、p_y', [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]], ['sp³d', '三方双锥形', 'PCl₅', 's、p³、d_z²', [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-.5, .866, 0], [-.5, -.866, 0]]], ['sp³d²', '八面体形', 'SF₆', 's、p³、d_z²、d_x²−y²', [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]] ];
+STEPS.push({
+  tab: ['⑬ 杂化轨道', '表 1-3'],
+  aT: '杂化轨道的空间构型(可转动观察)', aS: '每个“花瓣”是一个杂化轨道,末端小球是与之成键的原子',
+  bT: 'CH₄ 是怎样形成的:激发 + 杂化', bS: 'C 基态只有 2 个未成对电子,却能形成 4 个等价的 C–H 键',
+  ctl: [['hyb', '杂化类型', 0, 5, 1, v => HYB[v][0] + ' ' + HYB[v][1]]],
+  lesson: () => `<h3>⑬ ${T('杂化轨道')}</h3>
+<div class="chain"><div>C 原子基态 1s²2s²2p²,只有 2 个未成对电子,按价键理论只能形成 CH₂,但实际是稳定的 CH₄。</div><div>原来:1 个 2s 电子激发到 2p(激发态 2s¹2p³),同时 1 个 s 轨道和 3 个 p 轨道“混杂”成 4 个能量相同、形状相同、指向四面体顶角的 sp³ 杂化轨道,各与一个 H 成键。</div><div>杂化后电子云更集中在一个方向上,成键时重叠更多,键更牢,使整个分子能量更低——这就补偿了激发所需的能量。</div></div>
+<div class="tblw"><table class="ctab"><thead><tr><th>杂化轨道</th><th>构型</th><th>实例</th><th>参加杂化的原子轨道</th></tr></thead><tbody>${HYB.map((r, i) => `<tr style="${i === P.hyb ? 'background:var(--accent-soft)' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, [nm, geo, ex, , dirs] = HYB[P.hyb], rot = P.t * 0.5, tilt = 0.45, cx = W / 2, cy = H / 2, s = Math.min(W, H) * 0.36;
+    const pr = ([x, y, z]) => { const c = Math.cos(rot), sn = Math.sin(rot), x1 = x * c - y * sn, y1 = x * sn + y * c, ct = Math.cos(tilt), st = Math.sin(tilt), y2 = y1 * ct - z * st, z2 = y1 * st + z * ct; return [cx + x1 * s, cy - z2 * s, y2]; };
+    const lobes = dirs.map(d => ({ d, p: pr(d) })).sort((a, b) => b.p[2] - a.p[2]);
+    for (const { d, p } of lobes) { const e = pr(d.map(v => v * 0.55)); g.fillStyle = C.accent; g.globalAlpha = .35 + .3 * (p[2] < 0 ? 1 : 0); g.beginPath(); const ang = Math.atan2(e[1] - cy, e[0] - cx), L = Math.hypot(e[0] - cx, e[1] - cy); g.ellipse(cx + (e[0] - cx) * 0.55, cy + (e[1] - cy) * 0.55, Math.max(L * 0.6, 8), s * 0.16, ang, 0, TAU); g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = C.line; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(p[0], p[1]); g.stroke(); g.fillStyle = C.c1; g.beginPath(); g.arc(p[0], p[1], 9, 0, TAU); g.fill(); }
+    g.fillStyle = C.ink; g.beginPath(); g.arc(cx, cy, 11, 0, TAU); g.fill();
+    txt(g, `${nm} 杂化:${geo}(例 ${ex})`, 12, 12, C.ink, 14, 'left', 'top', 700);
+    if (P.hyb === 2) txt(g, '键角 109.5°', 12, 34, C.accent, 13, 'left', 'top', 600); if (P.hyb === 1) txt(g, '键角 120°', 12, 34, C.accent, 13, 'left', 'top', 600); if (P.hyb === 0) txt(g, '键角 180°', 12, 34, C.accent, 13, 'left', 'top', 600);
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, ph = Math.floor(P.t / 2.2) % 3, cols = [W * 0.18, W * 0.5, W * 0.82], bw = Math.min(26, W / 16);
+    const heads = ['基态 2s²2p²', '激发 2s¹2p³', 'sp³ 杂化(4 个等价)'];
+    heads.forEach((h0, i) => txt(g, h0, cols[i], H * 0.1, i <= ph ? C.ink : C.muted, 12.5, 'center', 'middle', 700));
+    const box = (x, y, up, dn, col) => { g.strokeStyle = col; g.lineWidth = 1.2; g.strokeRect(x, y, bw, bw); if (up) arrow(g, x + bw * .33, y + bw * .85, x + bw * .33, y + bw * .15, C.gap, 1.8); if (dn) arrow(g, x + bw * .67, y + bw * .15, x + bw * .67, y + bw * .85, C.neg, 1.8); };
+    // 基态
+    box(cols[0] - bw / 2, H * 0.62, 1, 1, C.ink); [0, 1, 2].forEach(j => box(cols[0] - bw * 1.6 + j * (bw + 3), H * 0.35, j < 2, 0, C.ink)); txt(g, '2s', cols[0] - bw, H * 0.62 + bw / 2, C.muted, 11, 'right'); txt(g, '2p', cols[0] - bw * 1.7, H * 0.35 + bw / 2, C.muted, 11, 'right');
+    if (ph >= 1) { box(cols[1] - bw / 2, H * 0.62, 1, 0, C.ink); [0, 1, 2].forEach(j => box(cols[1] - bw * 1.6 + j * (bw + 3), H * 0.35, 1, 0, C.ink)); }
+    if (ph >= 2) { [0, 1, 2, 3].forEach(j => box(cols[2] - bw * 2.1 + j * (bw + 3), H * 0.48, 1, 0, C.accent)); txt(g, '→ 4 个 C–H 键', cols[2], H * 0.75, C.accent, 12.5, 'center', 'middle', 700); }
+    txt(g, '能量 ↑', 10, H * 0.35, C.muted, 11, 'left');
+  }
+});
+// ⑭ 金属键
+const ELE = []; for (let i = 0; i < 70; i++) ELE.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * 0.3, vy: (Math.random() - .5) * 0.3 });
+STEPS.push({
+  tab: ['⑭ 金属键', '电子气 · 延展性'],
+  aT: '金属:正离子浸在“自由电子气”中', aS: '点“滑移”:上半部分整体错开一个原子间距,结合依然完好——这就是金属有延展性的原因',
+  bT: '对比:离子晶体滑移半个间距后,同号离子相遇', bS: '同号相斥 ⇒ 晶体沿这个面裂开(离子晶体脆)',
+  ctl: [['efield', '外加电场', 0, 1, 1, v => v ? '开' : '关']],
+  btn: [['滑移', () => { P.slipT = 0; P.slip = 1; }], ['复原', () => { P.slip = 0; P.slipT = 0; }]],
+  lesson: () => `<h3>⑭ ${T('金属键')}</h3>
+<div class="chain"><div>金属元素电负性小、电离能小,外层电子容易摆脱原子核的束缚,成为在整个晶体中运动的${T('自由电子')};失去电子的正离子按紧密堆积排列。正离子与自由电子之间的作用就是金属键。</div><div>金属键可看作“多原子共价键的极限”,电子共有化程度最高,所以<b>没有方向性和饱和性</b>。</div></div>
+<ul><li>导电、导热:自由电子在电场下定向移动(打开“外加电场”看电子漂移)。</li><li>不透明、有光泽:自由电子吸收各种频率的光后再发射。</li><li>延展性:原子层滑移后,正离子周围仍然是电子气,结合力不变(左图)。</li><li>对比离子晶体:错开后同号离子面对面,产生排斥而断裂(右图)——离子晶体又硬又脆。</li></ul>
+<p>“自由电子”模型解释导电性、比热时还有不足,更深入的解释要用能带理论(第二章第九节)。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, sp = Math.min(W / 12, H / 5), rows = 4, cols = Math.floor(W / sp) + 2, x0 = (W - (cols - 1) * sp) / 2, y0 = H / 2 - (rows - 1) * sp / 2;
+    P.slipT = Math.min(1, P.slipT + 1 / 90); const sh = P.slip ? P.slipT * sp : 0;
+    g.fillStyle = C.neg; g.globalAlpha = .08; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+    for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) { const x = x0 + c * sp + (r < 2 ? sh : 0), y = y0 + r * sp; g.fillStyle = C.c1; g.beginPath(); g.arc(x, y, sp * 0.28, 0, TAU); g.fill(); txt(g, '+', x, y, '#fff', 14, 'center', 'middle', 700); }
+    g.fillStyle = C.neg; ELE.forEach(e => { e.x += e.vx / 60 + (P.efield ? 0.004 : 0); e.y += e.vy / 60; if (e.x > 1) e.x -= 1; if (e.x < 0) e.x += 1; if (e.y > 1 || e.y < 0) e.vy *= -1; if (Math.random() < 0.02) { e.vx = (Math.random() - .5) * 0.3; e.vy = (Math.random() - .5) * 0.3; } g.beginPath(); g.arc(e.x * W, e.y * H, 3, 0, TAU); g.fill(); });
+    if (P.slip) { g.strokeStyle = C.gap; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(0, y0 + sp * 1.5); g.lineTo(W, y0 + sp * 1.5); g.stroke(); g.setLineDash([]); txt(g, '滑移面', 10, y0 + sp * 1.5 - 4, C.gap, 12, 'left', 'bottom', 600); }
+    if (P.efield) { arrow(g, W * 0.4, 18, W * 0.6, 18, C.ink, 2); txt(g, '电子漂移方向', W * 0.62, 18, C.ink, 12, 'left'); }
+  },
+  drawB(o) {
+    const g = o.g, W = o.w, H = o.h, sp = Math.min(W / 9, H / 5), rows = 4, cols = 9, x0 = (W - (cols - 1) * sp) / 2, y0 = H / 2 - (rows - 1) * sp / 2, sh = P.slip ? P.slipT * sp : 0;
+    for (let r = 0; r < rows; r++) for (let c = -1; c <= cols; c++) { const x = x0 + c * sp + (r < 2 ? sh : 0), y = y0 + r * sp, pos = (r + c) % 2 === 0; g.fillStyle = pos ? C.c1 : C.c2; g.beginPath(); g.arc(x, y, sp * (pos ? 0.25 : 0.34), 0, TAU); g.fill(); txt(g, pos ? '+' : '−', x, y, '#fff', 14, 'center', 'middle', 700); }
+    if (P.slip && P.slipT > 0.95) { for (let c = 0; c < cols; c++) { const x = x0 + c * sp + sh; g.strokeStyle = C.gap; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y0 + sp * 1.1); g.lineTo(x, y0 + sp * 1.9); g.stroke(); } pill(g, '同号离子相对 → 相斥 → 断裂', W / 2, H * 0.08, C.gap, 'center', 12.5); }
+  }
+});
+// ⑮ 范德华键与氢键
+STEPS.push({
+  tab: ['⑮ 范德华键与氢键', '分子间作用力'],
+  aT: '范德华力的三种来源', aS: '用滑块切换:静电力(取向力)、诱导力、色散力',
+  bT: '氢键使沸点反常升高', bS: '同族氢化物的沸点:H₂O、HF、NH₃ 因氢键明显偏高;CH₄ 系列没有氢键,规律正常',
+  ctl: [['vdw', '作用力类型', 0, 3, 1, v => ['静电力(取向力)', '诱导力', '色散力', '氢键(水)'][v]]],
+  lesson: () => `<h3>⑮ 物理键:${T('范德华键')}与${T('氢键')}</h3>
+<p>范德华力比化学键弱 1~2 个数量级,作用范围约 0.3~0.5 nm,没有方向性和饱和性,能量与 r⁻⁶ 成正比。由三部分组成:</p>
+<div class="chain"><div><b>静电力</b>:极性分子永久${T('偶极矩')}之间的吸引:</div><div class="q">E_静 = −2μ₁²μ₂²/(3kTr⁶)<small>(1-26)</small></div><div>温度升高,分子热运动扰乱取向,静电力减小(∝ 1/T)。</div><div><b>诱导力</b>:极性分子使邻近分子发生极化,产生诱导偶极:</div><div class="q">E_诱 = −μ₁²α₂/r⁶<small>(1-27)</small></div><div><b>色散力</b>:非极性分子中电子瞬间不均匀产生瞬时偶极,并诱导邻近分子:</div><div class="q">E_色 = −(3/2)(I₁I₂/(I₁+I₂))(α₁α₂/r⁶)<small>(1-28)</small></div><div>三种力中色散力是主要的,存在于一切分子之间。</div></div>
+<p><b>氢键</b> X–H…Y:H 与电负性大的 X(O、F、N)相连后显正电性,又被另一个电负性大、半径小的 Y 吸引。比范德华力强,有<b>方向性</b>(X–H…Y 在一条直线上最强)和<b>饱和性</b>(一个 H 只能与一个 Y 形成氢键)。分子间氢键使熔点、沸点升高(右图),如水、HF;分子内氢键则使熔沸点降低。</p>`,
+  drawA(o) {
+    const g = o.g, W = o.w, H = o.h, t = P.t, mode = P.vdw;
+    const dip = (x, y, ang, len, col1, col2, lab) => { const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len; g.fillStyle = col2; g.beginPath(); g.ellipse(x, y, len * 1.1, len * 0.55, ang, 0, TAU); g.globalAlpha = .25; g.fill(); g.globalAlpha = 1; g.fillStyle = C.pos; g.beginPath(); g.arc(x + dx * .55, y + dy * .55, 8, 0, TAU); g.fill(); g.fillStyle = C.neg; g.beginPath(); g.arc(x - dx * .55, y - dy * .55, 8, 0, TAU); g.fill(); txt(g, 'δ+', x + dx * .55, y + dy * .55, '#fff', 9, 'center', 'middle', 700); txt(g, 'δ−', x - dx * .55, y - dy * .55, '#fff', 9, 'center', 'middle', 700); if (lab) txt(g, lab, x, y + len * 0.9, C.muted, 11.5, 'center', 'top'); };
+    if (mode === 0) { for (let i = 0; i < 4; i++) { const a = Math.sin(t * 2 + i) * 0.35; dip(W * (0.15 + i * 0.23), H * 0.5, a, 36, C.pos, C.accent, '极性分子'); } txt(g, '永久偶极头尾相对排列,相互吸引;温度越高取向越乱', 12, 12, C.ink, 13, 'left', 'top', 600); }
+    else if (mode === 1) { dip(W * 0.3, H * 0.5, 0, 40, C.pos, C.accent, '极性分子(永久偶极)'); const ind = 0.5 + 0.5 * Math.sin(t * 1.5); g.fillStyle = C.c2; g.globalAlpha = .25; g.beginPath(); g.ellipse(W * 0.62 + ind * 6, H * 0.5, 40 + ind * 8, 24, 0, 0, TAU); g.fill(); g.globalAlpha = 1; dip(W * 0.62, H * 0.5, 0, 14 + ind * 22, C.pos, C.c2, '非极性分子被诱导出偶极'); txt(g, '极性分子的电场使邻近分子电子云变形 → 诱导偶极', 12, 12, C.ink, 13, 'left', 'top', 600); }
+    else if (mode === 2) { for (let i = 0; i < 3; i++) { const a = Math.sin(t * 7 + 0.4) > 0 ? 0 : PI; dip(W * (0.2 + i * 0.3), H * 0.5, a, 12 + 14 * Math.abs(Math.sin(t * 7)), C.pos, C.c1, i === 0 ? '瞬时偶极' : '被同步诱导'); } txt(g, '电子运动造成瞬间正负中心不重合,邻近分子同步响应 → 一切分子之间都有', 12, 12, C.ink, 13, 'left', 'top', 600); }
+    else { const mols = [[0.2, 0.55, 0.3], [0.42, 0.35, 2.4], [0.62, 0.6, -0.6], [0.82, 0.38, 2.0]];
+      const posH = (m, k) => { const a = m[2] + (k ? 0.95 : -0.95); return [m[0] * W + Math.cos(a) * 26, m[1] * H + Math.sin(a) * 26]; };
+      mols.forEach((m, i) => { const ox = m[0] * W, oy = m[1] * H; for (let k = 0; k < 2; k++) { const p = posH(m, k); g.strokeStyle = C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p[0], p[1]); g.stroke(); g.fillStyle = '#f1f3f5'; g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.arc(p[0], p[1], 8, 0, TAU); g.fill(); g.stroke(); txt(g, 'H', p[0], p[1], '#222', 10, 'center', 'middle', 700); } g.fillStyle = C.pos; g.beginPath(); g.arc(ox, oy, 14, 0, TAU); g.fill(); txt(g, 'O', ox, oy, '#fff', 12, 'center', 'middle', 700); });
+      [[0, 1, 1], [1, 0, 2], [2, 1, 3]].forEach(([a, k, b]) => { const p = posH(mols[a], k), q = [mols[b][0] * W, mols[b][1] * H]; g.strokeStyle = C.accent; g.setLineDash([4, 4]); g.lineWidth = 2; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]); });
+      txt(g, '水分子之间的氢键(虚线):O–H…O 近似在一条直线上', 12, 12, C.ink, 13, 'left', 'top', 600); }
+  },
+  drawB(o) {
+    const g = o.g, ax = axes(g, o.w, o.h, { x0: 1.6, x1: 5.4, y0: -180, y1: 120, xl: '周期', yl: '沸点 / °C', xt: [[2, '2'], [3, '3'], [4, '4'], [5, '5']] });
+    const S = [['H₂O 系', C.pos, [100, -60, -41, -2], ['H₂O', 'H₂S', 'H₂Se', 'H₂Te']], ['HF 系', C.c1, [19.5, -85, -67, -35], ['HF', 'HCl', 'HBr', 'HI']], ['NH₃ 系', C.c2, [-33, -88, -62, -17], ['NH₃', 'PH₃', 'AsH₃', 'SbH₃']], ['CH₄ 系', C.muted, [-161, -112, -88, -52], ['CH₄', 'SiH₄', 'GeH₄', 'SnH₄']]];
+    S.forEach(([n, col, v, lb]) => { g.strokeStyle = col; g.lineWidth = 2.2; g.beginPath(); v.forEach((y, i) => i ? g.lineTo(ax.X(i + 2), ax.Y(y)) : g.moveTo(ax.X(2), ax.Y(y))); g.stroke(); v.forEach((y, i) => { g.fillStyle = col; g.beginPath(); g.arc(ax.X(i + 2), ax.Y(y), 4, 0, TAU); g.fill(); if (i === 0) txt(g, lb[0], ax.X(2) - 8, ax.Y(y), col, 11.5, 'right', 'middle', 700); }); });
+  }
+});
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+window.sim = { P, STEPS, setStep, config, slater, Rnl, h2E, planck };
+})();
+</script>
+
+</body>
+</html>
